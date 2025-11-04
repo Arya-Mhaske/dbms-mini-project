@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Request Details - EventEase</title>
+</head>
+<body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+             margin: 0; padding: 30px; 
+             background: linear-gradient(135deg, #f0f7ff, #76e2ee); 
+             color: #333;">
+
+    <h1 style="text-align: center; color: #003366; margin-bottom: 20px;">Plan Request Details</h1>
+    
+    <!-- Display messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div style="padding: 10px; border-radius: 6px; margin-bottom: 15px;
+                        color: {% if message.tags == 'error' %}#b30000{% elif message.tags == 'warning' %}#b36b00{% else %}#006600{% endif %};
+                        background-color: {% if message.tags == 'error' %}#ffe6e6{% elif message.tags == 'warning' %}#fff4e0{% else %}#e6ffe6{% endif %};
+                        border: 1px solid {% if message.tags == 'error' %}#ff9999{% elif message.tags == 'warning' %}#ffd480{% else %}#99ff99{% endif %};">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    {% if is_organiser %}
+        <p><a href="{% url 'organiser_home_page' %}" style="color: #0056b3; text-decoration: none; font-weight: bold;">← Back to Organiser Dashboard</a></p>
+    {% elif is_authority %}
+        <p><a href="{% url 'authority_home_page' %}" style="color: #0056b3; text-decoration: none; font-weight: bold;">← Back to Authority Dashboard</a></p>
+    {% endif %}
+    
+    <hr style="margin: 25px 0; border: 0; border-top: 2px solid #ccc;">
+
+    <!-- Event Information -->
+    <h3 style="color: #004080;">Event Information</h3>
+    <div style="background-color: #ffffff; padding: 15px; border-radius: 8px; 
+                margin: 10px 0; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+        <p><strong>Event Name:</strong> {{ plan_request.event.ename }}</p>
+        <p><strong>Description:</strong> {{ plan_request.event.edescription|default:"No description provided" }}</p>
+        <p><strong>Start Date:</strong> {{ plan_request.event.startdate|date:"M d, Y H:i" }}</p>
+        <p><strong>End Date:</strong> {{ plan_request.event.enddate|date:"M d, Y H:i" }}</p>
+        <p><strong>Status:</strong> {{ plan_request.event.status }}</p>
+        <p><strong>Request Status:</strong> 
+            <span style="color: orange; font-weight: bold;">{{ plan_request.status }}</span>
+        </p>
+        <p><strong>Requested At:</strong> {{ plan_request.requested_at|date:"M d, Y H:i" }}</p>
+        {% if plan_request.confirmation_notes %}
+            <p><strong>Confirmation Notes:</strong> {{ plan_request.confirmation_notes }}</p>
+        {% endif %}
+    </div>
+    
+    <hr style="margin: 25px 0; border-top: 2px solid #ccc;">
+
+    <!-- Reusable Table Style -->
+    <style>
+        table {
+            width: 100%; 
+            border-collapse: collapse; 
+            background-color: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        th {
+            background-color: #e6f3ff; 
+            padding: 10px; 
+            text-align: left; 
+            color: #004080;
+        }
+        td {
+            padding: 10px; 
+            border-top: 1px solid #ddd;
+        }
+        tr:hover { background-color: #f7fbff; }
+    </style>
+
+    <!-- Managed Volunteers -->
+    <h3 style="color: #004080;">Managed Volunteers</h3>
+    {% if plan_request.managed_volunteers %}
+        <table border="1">
+            <tr><th>Name</th><th>Registration Number</th><th>Role</th><th>Assigned To Judge</th><th>Assigned To Team</th></tr>
+            {% for volunteer in plan_request.managed_volunteers %}
+            <tr>
+                <td>{{ volunteer.fname }} {{ volunteer.lname }}</td>
+                <td>{{ volunteer.regno }}</td>
+                <td>{{ volunteer.role }}</td>
+                <td>{{ volunteer.assigned_to_judge|default:"-" }}</td>
+                <td>{{ volunteer.assigned_to_team|default:"-" }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No volunteers were managed for this request.</p>
+    {% endif %}
+
+    <hr style="margin: 25px 0; border-top: 2px solid #ccc;">
+
+    <!-- Budget Allocations -->
+    <h3 style="color: #004080;">Budget Allocations</h3>
+    {% if plan_request.allocated_budgets %}
+        <table border="1">
+            <tr><th>Sponsor</th><th>Tier</th><th>Amount (₹)</th><th>Organiser</th></tr>
+            {% for allocation in plan_request.allocated_budgets %}
+            <tr>
+                <td>{{ allocation.sponsor.cname }} - {{ allocation.sponsor.sponsor_title }}</td>
+                <td>{{ allocation.tier.tier_name }}</td>
+                <td>₹{{ allocation.allotted_amount|floatformat:0 }}</td>
+                <td>{{ allocation.organiser.fname }} {{ allocation.organiser.lname }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <div style="background-color: #f0f8ff; padding: 10px; border-radius: 6px; margin: 10px 0;">
+            <h4>Budget Summary</h4>
+            <p><strong>Total Allocations:</strong> {{ plan_request.allocated_budgets|length }}</p>
+        </div>
+    {% else %}
+        <p>No budget allocations were made for this request.</p>
+    {% endif %}
+
+    <hr style="margin: 25px 0; border-top: 2px solid #ccc;">
+
+    <!-- Assigned Equipment -->
+    <h3 style="color: #004080;">Assigned Equipment</h3>
+    {% if plan_request.assigned_equipment %}
+        <table border="1">
+            <tr><th>Equipment</th><th>Location</th><th>Fragility</th><th>Quantity</th><th>Notes</th></tr>
+            {% for assignment in plan_request.assigned_equipment %}
+            <tr>
+                <td>{{ assignment.equipment.name }}</td>
+                <td>{{ assignment.equipment.location }}</td>
+                <td>{{ assignment.equipment.fragility }}</td>
+                <td>{{ assignment.equipment_qty }}</td>
+                <td>{{ assignment.allocation_notes|default:"-" }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No equipment was assigned for this request.</p>
+    {% endif %}
+
+    <hr style="margin: 25px 0; border-top: 2px solid #ccc;">
+
+    <!-- Judge Assignments -->
+    <h3 style="color: #004080;">Judge Assignments</h3>
+    {% if plan_request.assigned_judges %}
+        <table border="1">
+            <tr><th>Judge</th><th>Assignment Type</th><th>Assigned To</th></tr>
+            {% for assignment in plan_request.assigned_judges %}
+            <tr>
+                <td>{{ assignment.judge.fname }} {{ assignment.judge.lname }} ({{ assignment.judge.regno }})</td>
+                <td>{{ assignment.type|title }}</td>
+                <td>
+                    {% if assignment.type == 'team' %}
+                        {{ assignment.team.team_name }} ({{ assignment.team.team_id }})
+                    {% elif assignment.type == 'participant' %}
+                        {{ assignment.participant.fname }} {{ assignment.participant.lname }} ({{ assignment.participant.regno }})
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No judge assignments were made for this request.</p>
+    {% endif %}
+
+    <hr style="margin: 25px 0; border-top: 2px solid #ccc;">
+
+    <!-- Managed Performances -->
+    <h3 style="color: #004080;">Managed Performances</h3>
+    {% if plan_request.managed_performances %}
+        <table border="1">
+            <tr><th>Participant</th><th>Start Time</th><th>End Time</th><th>Description</th><th>Genre</th><th>Equipment</th><th>Status</th></tr>
+            {% for performance in plan_request.managed_performances %}
+            <tr>
+                <td>{{ performance.participant.fname }} {{ performance.participant.lname }} ({{ performance.participant.regno }})</td>
+                <td>{{ performance.starttime }}</td>
+                <td>{{ performance.endtime }}</td>
+                <td>{{ performance.pdescription|default:"-" }}</td>
+                <td>{{ performance.genre }}</td>
+                <td>{{ performance.equipment.name }} - {{ performance.equipment.location }}</td>
+                <td>{{ performance.status }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No performances were managed for this request.</p>
+    {% endif %}
+
+    <hr style="margin: 25px 0; border-top: 2px solid #ccc;">
+
+    <!-- Action Buttons -->
+    <h3 style="color: #004080;">Actions</h3>
+    <div style="margin: 20px 0;">
+        {% if is_organiser %}
+            <form method="post" action="{% url 'delete_request' %}" style="display: inline;">
+                {% csrf_token %}
+                <input type="hidden" name="request_id" value="{{ plan_request.request_id }}">
+                <button type="submit" onclick="return confirm('Are you sure you want to delete this request?')" 
+                        style="background-color: #dc3545; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer;">
+                    Delete Request
+                </button>
+            </form>
+        {% endif %}
+
+        <a href="{% if is_organiser %}{% url 'organiser_home_page' %}{% else %}{% url 'authority_home_page' %}{% endif %}"
+           style="background-color: #6c757d; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; margin-left: 10px;">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <hr style="margin: 25px 0; border-top: 2px solid #ccc;">
+
+    <p><a href="{% if is_organiser %}{% url 'organiser_logout' %}{% else %}{% url 'authority_logout' %}{% endif %}"
+          style="color: #0056b3; text-decoration: none; font-weight: bold;">Logout</a></p>
+
+</body>
+</html>

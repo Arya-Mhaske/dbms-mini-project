@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>View Venues - EventEase</title>
+</head>
+<body style="margin: 0; font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #f0f7ff, #76e2ee); color: #333;">
+
+    <div style="max-width: 900px; margin: 60px auto; background: #ffffff; padding: 30px 40px; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.1); border: 1px solid #e0e0e0;">
+        
+        <h1 style="text-align: center; font-size: 2em; font-weight: 600; color: #004080; margin-bottom: 25px;">All Venues</h1>
+        
+        <p style="text-align: center; margin-bottom: 25px;">
+            <a href="{% url 'organiser_home_page' %}" style="color: #004080; text-decoration: none; font-weight: 500; border: 1px solid #004080; padding: 8px 16px; border-radius: 8px; transition: 0.3s;">← Back to Dashboard</a>
+        </p>
+
+        {% if venues %}
+        <hr style="margin: 25px 0; border-top: 2px solid #ccc;">
+
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; background: #fafafa;">
+                <thead>
+                    <tr style="background-color: #004080; color: white;">
+                        <th style="padding: 12px; text-align: left;">ID</th>
+                        <th style="padding: 12px; text-align: left;">Capacity</th>
+                        <th style="padding: 12px; text-align: left;">Address</th>
+                        <th style="padding: 12px; text-align: left;">Availability</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for venue in venues %}
+                    <tr style="border-bottom: 1px solid #ddd; transition: background 0.3s;">
+                        <td style="padding: 12px;">{{ venue.id }}</td>
+                        <td style="padding: 12px;">{{ venue.capacity }}</td>
+                        <td style="padding: 12px;">{{ venue.address }}</td>
+                        <td style="padding: 12px;">{{ venue.availability }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p style="text-align: center; font-size: 1.2em; color: #555; margin-top: 20px;">No venues found.</p>
+        {% endif %}
+    </div>
+
+</body>
+</html>

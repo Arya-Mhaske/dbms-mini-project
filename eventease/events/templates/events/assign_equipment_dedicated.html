@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Assign Equipment to Event - EventEase</title>
+</head>
+<body style="margin: 100px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #f0f7ff, #76e2ee); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 40px;">
+
+    <div style=" background: #fff; padding: 35px 45px; border-radius: 18px; box-shadow: 0 4px 25px rgba(0, 0, 0, 0.1);">
+        <h1 style="text-align: center; color: #0a3d62; margin-bottom: 10px;">Assign Equipment to Event</h1>
+        <p style="text-align: center; color: #555;">
+            <strong>Selected Event:</strong> {{ selected_event.ename }} (ID: {{ selected_event.id }})<br>
+            <strong>Status:</strong> <span style="color: #0078d7;">{{ selected_event.status }}</span>
+        </p>
+
+        <div style="text-align: center; margin-bottom: 25px;">
+            <a href="{% url 'send_request_to_authority' %}" style="color: #0078d7; text-decoration: none; font-weight: 500;">← Back to Event Planning Dashboard</a>
+        </div>
+
+        <!-- Display messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div style="margin-bottom: 15px; padding: 10px; border-radius: 8px; text-align: center;
+                    color: {% if message.tags == 'error' %}#b30000{% elif message.tags == 'warning' %}#996600{% else %}#006600{% endif %};
+                    background-color: {% if message.tags == 'error' %}#ffe6e6{% elif message.tags == 'warning' %}#fff8e1{% else %}#e6ffe6{% endif %};">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Equipment Assignment Form -->
+        <div style="background: #f9fbfd; border-radius: 14px; padding: 25px 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 30px;">
+            <h3 style="color: #0a3d62; margin-bottom: 20px; border-bottom: 2px solid #0078d7; padding-bottom: 5px;">Assign Equipment</h3>
+
+            <form method="post" action="{% url 'assign_equipment_dedicated' %}" style="display: flex; flex-direction: column; gap: 18px;">
+                {% csrf_token %}
+                <div>
+                    <label for="equipment_id" style="display: block; margin-bottom: 6px; font-weight: 500; color: #333;">Select Equipment:</label>
+                    <select id="equipment_id" name="equipment_id" required
+                        style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px;">
+                        <option value="">Select Equipment</option>
+                        {% for item in equipment %}
+                            <option value="{{ item.id }}">{{ item.name }} - {{ item.location }} ({{ item.fragility }} fragility)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="allocation_quantity" style="display: block; margin-bottom: 6px; font-weight: 500; color: #333;">Allocation Quantity:</label>
+                    <input type="number" id="allocation_quantity" name="allocation_quantity" min="1" required
+                        style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; background: #f9f9f9; font-size: 15px;">
+                </div>
+
+                <div>
+                    <label for="allocation_notes" style="display: block; margin-bottom: 6px; font-weight: 500; color: #333;">Allocation Notes (Optional):</label>
+                    <textarea id="allocation_notes" name="allocation_notes" rows="3" placeholder="e.g., Special setup requirements, timing constraints"
+                        style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; resize: none;"></textarea>
+                </div>
+
+                <button type="submit"
+                    style="margin-top: 10px; padding: 12px; background: #0078d7; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.3s;">
+                    Assign Equipment
+                </button>
+            </form>
+        </div>
+
+        <!-- Current Equipment Assignments -->
+        <div style="background: #f9fbfd; border-radius: 14px; padding: 25px 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 30px;">
+            <h3 style="color: #0a3d62; margin-bottom: 20px; border-bottom: 2px solid #0078d7; padding-bottom: 5px;">Current Equipment Assignments</h3>
+
+            {% if equipment_assignments %}
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 15px;">
+                    <tr style="background: #0078d7; color: white;">
+                        <th style="padding: 10px;">Equipment</th>
+                        <th style="padding: 10px;">Location</th>
+                        <th style="padding: 10px;">Fragility</th>
+                        <th style="padding: 10px;">Quantity</th>
+                        <th style="padding: 10px;">Notes</th>
+                        <th style="padding: 10px;">Actions</th>
+                    </tr>
+                    {% for assignment in equipment_assignments %}
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 10px;">{{ assignment.equipment.name }}</td>
+                        <td style="padding: 10px;">{{ assignment.equipment.location }}</td>
+                        <td style="padding: 10px;">{{ assignment.equipment.fragility }}</td>
+                        <td style="padding: 10px;">{{ assignment.equipment_qty }}</td>
+                        <td style="padding: 10px;">{{ assignment.allocation_notes|default:"-" }}</td>
+                        <td style="padding: 10px;">
+                            <form method="post" action="{% url 'assign_equipment_dedicated' %}" style="display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete_equipment_assignment">
+                                <input type="hidden" name="assignment_id" value="{{ assignment.id }}">
+                                <button type="submit"
+                                    style="background: none; border: none; color: red; cursor: pointer; font-weight: 600;">DELETE</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+
+                <!-- Summary -->
+                <div style="background-color: #e8f6ff; padding: 12px 15px; margin-top: 20px; border-radius: 8px; border: 1px solid #cfe9ff;">
+                    <h4 style="margin: 0 0 8px 0; color: #0a3d62;">Equipment Summary</h4>
+                    <p style="margin: 4px 0;"><strong>Total Equipment Items:</strong> {{ equipment_assignments|length }}</p>
+                    <p style="margin: 4px 0;"><strong>Total Quantity Assigned:</strong> {{ total_quantity }}</p>
+                    <p style="margin: 4px 0;"><strong>Event:</strong> {{ selected_event.ename }}</p>
+                </div>
+            {% else %}
+                <p style="color: #777;">No equipment assigned to this event yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Available Equipment Overview -->
+        <div style="background: #f9fbfd; border-radius: 14px; padding: 25px 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+            <h3 style="color: #0a3d62; margin-bottom: 20px; border-bottom: 2px solid #0078d7; padding-bottom: 5px;">Available Equipment</h3>
+            {% if equipment %}
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 15px;">
+                    <tr style="background: #0078d7; color: white;">
+                        <th style="padding: 10px;">Equipment Name</th>
+                        <th style="padding: 10px;">Location</th>
+                        <th style="padding: 10px;">Fragility</th>
+                        <th style="padding: 10px;">Logistic Notes</th>
+                    </tr>
+                    {% for item in equipment %}
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 10px;">{{ item.name }}</td>
+                        <td style="padding: 10px;">{{ item.location }}</td>
+                        <td style="padding: 10px;">{{ item.fragility }}</td>
+                        <td style="padding: 10px;">{{ item.logistic_notes|default:"-" }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            {% else %}
+                <p style="color: #777;">No equipment available in the system.</p>
+            {% endif %}
+        </div>
+
+        <p style="text-align: center; margin-top: 25px;">
+            <a href="{% url 'organiser_logout' %}" style="color: #ff4b4b; text-decoration: none; font-weight: 500;">Logout</a>
+        </p>
+    </div>
+</body>
+</html>

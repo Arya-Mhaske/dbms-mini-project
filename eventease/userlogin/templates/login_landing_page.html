@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>EventEase - Login</title>
+</head>
+<body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #f0f7ff, #76e2ee);
+ margin: 0; padding: 0;">
+
+    <div style="max-width: 1000px; margin: 60px auto; background-color: #ffffff; padding: 50px 40px; border-radius: 16px; box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1); text-align: center;">
+        
+        <h1 style="color: #2c3e50; font-size: 2.2em; margin-bottom: 10px;">
+            Welcome to <span style="color: #1a73e8;">EventEase</span>
+        </h1>
+        <p style="color: #555; font-size: 1.1em; margin-bottom: 35px;">
+            Choose your role to continue logging in
+        </p>
+
+        <h2 style="color: #1a73e8; margin-bottom: 30px;">Login Options</h2>
+
+        <!-- Card Container -->
+        <div style="display: flex; justify-content: space-between; align-items: stretch; gap: 25px; flex-wrap: wrap; margin-bottom: 40px;">
+
+            <!-- Authority Login Card -->
+            <div style="background: linear-gradient(135deg, #f8faff, #eef3ff); border: 1px solid #e0e7ff; border-radius: 12px; flex: 1; min-width: 250px; max-width: 300px; padding: 25px 20px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: all 0.3s ease;">
+                <h3 style="color: #1a73e8; margin-bottom: 10px;">Authority Login</h3>
+                <p style="color: #555; font-size: 0.95em; margin-bottom: 20px;">Login as event authority</p>
+                <a href="{% url 'authority_login' %}" 
+                   style="background-color: #1a73e8; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; display: inline-block; transition: background-color 0.3s;">
+                   Login
+                </a>
+            </div>
+
+            <!-- Organiser Login Card -->
+            <div style="background: linear-gradient(135deg, #f8faff, #eef3ff); border: 1px solid #e0e7ff; border-radius: 12px; flex: 1; min-width: 250px; max-width: 300px; padding: 25px 20px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: all 0.3s ease;">
+                <h3 style="color: #1a73e8; margin-bottom: 10px;">Organiser Login</h3>
+                <p style="color: #555; font-size: 0.95em; margin-bottom: 20px;">Login as event organiser</p>
+                <a href="{% url 'organiser_login' %}" 
+                   style="background-color: #1a73e8; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; display: inline-block; transition: background-color 0.3s;">
+                   Login
+                </a>
+            </div>
+
+            <!-- Volunteer Login Card -->
+            <div style="background: linear-gradient(135deg, #f8faff, #eef3ff); border: 1px solid #e0e7ff; border-radius: 12px; flex: 1; min-width: 250px; max-width: 300px; padding: 25px 20px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: all 0.3s ease;">
+                <h3 style="color: #1a73e8; margin-bottom: 10px;">Volunteer Login</h3>
+                <p style="color: #555; font-size: 0.95em; margin-bottom: 20px;">Login as event volunteer</p>
+                <a href="{% url 'volunteer_login' %}" 
+                   style="background-color: #1a73e8; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; display: inline-block; transition: background-color 0.3s;">
+                   Login
+                </a>
+            </div>
+        </div>
+
+        <h2 style="color: #1a73e8; margin-bottom: 15px;">New User?</h2>
+        <p>
+            <a href="{% url 'signup_landing' %}" 
+               style="color: #1a73e8; font-weight: 500; text-decoration: none; border: 1px solid #1a73e8; padding: 10px 18px; border-radius: 6px; transition: all 0.3s;">
+               Register for a new account
+            </a>
+        </p>
+    </div>
+</body>
+</html>

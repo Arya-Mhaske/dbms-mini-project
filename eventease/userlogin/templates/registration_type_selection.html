@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Registration Type Selection - EventEase</title>
+</head>
+<body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #f0f7ff, #76e2ee);
+ margin: 0; padding: 0;">
+
+    <div style="max-width: 700px; margin: 80px auto; background-color: #ffffff; padding: 40px 50px; border-radius: 18px; 
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15); text-align: center;">
+        
+        <h1 style="color: #00796b; margin-bottom: 15px; font-size: 32px;">Registration Type Selection</h1>
+
+        <div style="background-color: #e0f2f1; padding: 15px; border-radius: 10px; margin-bottom: 25px;">
+            <h2 style="color: #004d40; margin-bottom: 5px; font-size: 22px;">Selected Event: {{ selected_event.ename }}</h2>
+            <p style="color: #555; font-size: 15px;">{{ selected_event.edescription }}</p>
+        </div>
+
+        <h2 style="color: #00796b; font-size: 22px;">Choose Registration Type</h2>
+        <p style="color: #444; margin-bottom: 35px;">How would you like to participate in this event?</p>
+
+        <div style="display: flex; justify-content: center; gap: 25px; flex-wrap: wrap;">
+            <div style="background-color: #fafafa; padding: 25px; border-radius: 12px; width: 260px; 
+                        box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s;">
+                <a href="{% url 'create_team' %}?event_id={{ selected_event.id }}&registration_type=individual" 
+                   style="text-decoration: none;">
+                    <button style="background-color: #2c9cbe; color: white; border: none; padding: 12px 25px; 
+                                   border-radius: 8px; font-size: 16px; cursor: pointer; transition: background 0.3s;">
+                        Individual Registration
+                    </button>
+                </a>
+                <p style="color: #555; margin-top: 10px;">Register as an individual participant</p>
+            </div>
+
+            <div style="background-color: #fafafa; padding: 25px; border-radius: 12px; width: 260px; 
+                        box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s;">
+                <a href="{% url 'team_selection' %}?event_id={{ selected_event.id }}&registration_type=team" 
+                   style="text-decoration: none;">
+                    <button style="background-color: #2c9cbe; color: white; border: none; padding: 12px 25px; 
+                                   border-radius: 8px; font-size: 16px; cursor: pointer; transition: background 0.3s;">
+                        Team Registration
+                    </button>
+                </a>
+                <p style="color: #555; margin-top: 10px;">Register as part of a team (create or join)</p>
+            </div>
+        </div>
+
+        <p style="margin-top: 40px;">
+            <a href="{% url 'signup_participant_page' %}" 
+               style="color: #004d40; text-decoration: none; font-weight: 600; font-size: 15px;">← Back to Event Selection</a>
+        </p>
+    </div>
+
+    <script>
+        // Simple hover effects
+        document.querySelectorAll('div[style*="box-shadow"]').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-6px)';
+                card.style.boxShadow = '0 8px 20px rgba(0,0,0,0.2)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0)';
+                card.style.boxShadow = '0 4px 10px rgba(0,0,0,0.1)';
+            });
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Volunteer Dashboard - EventEase</title>
+</head>
+<body style="margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #f0f7ff, #76e2ee); color: #333; height: 100vh; display: flex;">
+
+    <!-- Sidebar -->
+    <div style="width: 280px; background-color: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); box-shadow: 4px 0 12px rgba(0,0,0,0.1); padding: 30px 20px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+            <h2 style="text-align: center; color: #0077b6; margin-bottom: 30px;">EventEase</h2>
+            <div style="text-align: center;">
+                <div style="background-color: #dff6ff; border-radius: 50%; width: 100px; height: 100px; margin: 0 auto 15px auto; display: flex; align-items: center; justify-content: center; font-size: 36px; color: #0077b6; font-weight: bold;">
+                    {{ volunteer.fname|first }}
+                </div>
+                <h3 style="margin: 0;">{{ volunteer.fname }} {{ volunteer.lname }}</h3>
+                <p style="color: #555;">Volunteer</p>
+            </div>
+
+            <div style="margin-top: 30px; font-size: 14px;">
+                <p><strong>Reg No:</strong> {{ volunteer.regno }}</p>
+                <p><strong>Dept:</strong> {{ volunteer.department }}</p>
+                <p><strong>Year:</strong> {{ volunteer.academic_year }}</p>
+                <p><strong>Roll No:</strong> {{ volunteer.rollno }}</p>
+                <p><strong>College:</strong> {{ volunteer.college_name }}</p>
+                {% if volunteer.role %}
+                    <p><strong>Role:</strong> {{ volunteer.role }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="{% url 'logout_view' %}" style="text-decoration: none; background-color: #0077b6; color: white; padding: 10px 20px; border-radius: 8px; font-weight: 500;">Logout</a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div style="flex: 1; padding: 40px; overflow-y: auto;">
+        <h1 style="color: #023e8a; margin-bottom: 10px;">Welcome, {{ volunteer.fname }}!</h1>
+        <p style="color: #555;">You are logged in as a <strong>Volunteer</strong></p>
+
+        <div style="margin-top: 30px;">
+            <h2 style="color: #0077b6; border-bottom: 2px solid #0077b6; display: inline-block; padding-bottom: 5px;">My Assignments</h2>
+
+            {% if assigned_team %}
+                <div style="background-color: rgba(255,255,255,0.9); border-radius: 12px; padding: 20px; margin-top: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+                    <h3 style="margin-top: 0; color: #0077b6;">Assigned Team</h3>
+                    <p><strong>Team ID:</strong> {{ assigned_team.team_id }}</p>
+                    {% if assigned_team.team_name %}
+                        <p><strong>Team Name:</strong> {{ assigned_team.team_name }}</p>
+                    {% endif %}
+
+                    {% if team_participants %}
+                        <h4 style="color: #023e8a;">Team Participants</h4>
+                        <ul style="margin: 0; padding-left: 20px;">
+                            {% for participant in team_participants %}
+                                <li>{{ participant.fname }} {{ participant.lname }} ({{ participant.regno }})</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>No participants assigned to this team yet.</p>
+                    {% endif %}
+
+                    {% if team_performances %}
+                        <h4 style="color: #023e8a;">Team Performances</h4>
+                        <ul style="margin: 0; padding-left: 20px;">
+                            {% for performance in team_performances %}
+                                <li>
+                                    {% if performance.pdescription %}
+                                        {{ performance.pdescription }}
+                                    {% else %}
+                                        Performance
+                                    {% endif %}
+                                    {% if performance.starttime %}
+                                        - Scheduled: {{ performance.starttime }}
+                                    {% endif %}
+                                    {% if performance.status %}
+                                        (Status: {{ performance.status }})
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>No performances scheduled for this team yet.</p>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div style="margin-top: 20px; background-color: rgba(255,255,255,0.85); border-radius: 10px; padding: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.08);">
+                    <p>You are not assigned to any team.</p>
+                </div>
+            {% endif %}
+
+            {% if assigned_judge %}
+                <div style="background-color: rgba(255,255,255,0.9); border-radius: 12px; padding: 20px; margin-top: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+                    <h3 style="color: #0077b6;">Assigned Judge</h3>
+                    <p><strong>Judge Name:</strong> {{ assigned_judge.fname }} {{ assigned_judge.lname }}</p>
+                    <p><strong>Judge Registration:</strong> {{ assigned_judge.regno }}</p>
+                    {% if assigned_judge.ename %}
+                        <p><strong>Event:</strong> {{ assigned_judge.ename }}</p>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div style="margin-top: 20px; background-color: rgba(255,255,255,0.85); border-radius: 10px; padding: 20px;">
+                    <p>You are not assigned to any judge.</p>
+                </div>
+            {% endif %}
+
+            {% if assigned_event %}
+                <div style="background-color: rgba(255,255,255,0.9); border-radius: 12px; padding: 20px; margin-top: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+                    <h3 style="color: #0077b6;">Event Information</h3>
+                    <p><strong>Event Name:</strong> {{ assigned_event.ename }}</p>
+                    {% if assigned_event.edescription %}
+                        <p><strong>Description:</strong> {{ assigned_event.edescription }}</p>
+                    {% endif %}
+                    {% if assigned_event.startdate %}
+                        <p><strong>Start Date:</strong> {{ assigned_event.startdate }}</p>
+                    {% endif %}
+                    {% if assigned_event.enddate %}
+                        <p><strong>End Date:</strong> {{ assigned_event.enddate }}</p>
+                    {% endif %}
+                    {% if assigned_event.status %}
+                        <p><strong>Status:</strong> {{ assigned_event.status }}</p>
+                    {% endif %}
+                </div>
+            {% else %}
+                {% if not assigned_team and not assigned_judge %}
+                    <div style="margin-top: 20px; background-color: rgba(255,255,255,0.85); border-radius: 10px; padding: 20px;">
+                        <h3>No Event Information</h3>
+                        <p>No event information available. You have not been assigned to any team or judge yet.</p>
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

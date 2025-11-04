@@ -1,0 +1,75 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Organiser Login - EventEase</title>
+</head>
+<body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #f0f7ff, #76e2ee); margin: 0; padding: 0;">
+
+    <div style="max-width: 420px; margin: 80px auto; background-color: #ffffff; padding: 40px 45px; border-radius: 16px; 
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15); text-align: center;">
+        
+        <h1 style="color: #00796b; margin-bottom: 10px; font-size: 28px;">Organiser Login</h1>
+        <p style="color: #555; margin-bottom: 25px; font-size: 15px;">Enter your credentials to login as event organiser</p>
+        
+        {% if error_message %}
+            <p style="color: #e53935; background-color: #ffebee; padding: 10px; border-radius: 8px; font-size: 14px;">{{ error_message }}</p>
+        {% endif %}
+        
+        <form method="post" style="text-align: left;">
+            {% csrf_token %}
+            
+            <fieldset style="border: none; margin: 0; padding: 0;">
+                <legend style="display: none;">Organiser Credentials</legend>
+
+                <p style="margin-bottom: 18px;">
+                    <label for="lname" style="display: block; color: #00796b; font-weight: 600; margin-bottom: 6px;">Last Name *</label>
+                    <input type="text" name="lname" id="lname" required
+                           style="width: 100%; padding: 10px 12px; border: 1px solid #b2dfdb; border-radius: 8px; 
+                                  font-size: 15px; outline: none; transition: all 0.3s;">
+                </p>
+
+                <p style="margin-bottom: 18px;">
+                    <label for="regno" style="display: block; color: #00796b; font-weight: 600; margin-bottom: 6px;">Registration Number *</label>
+                    <input type="text" name="regno" id="regno" required
+                           style="width: 100%; padding: 10px 12px; border: 1px solid #b2dfdb; border-radius: 8px; 
+                                  font-size: 15px; outline: none; transition: all 0.3s;">
+                </p>
+
+                <p style="margin-bottom: 25px;">
+                    <label for="password" style="display: block; color: #00796b; font-weight: 600; margin-bottom: 6px;">Password *</label>
+                    <input type="password" name="password" id="password" required
+                           style="width: 100%; padding: 10px 12px; border: 1px solid #b2dfdb; border-radius: 8px; 
+                                  font-size: 15px; outline: none; transition: all 0.3s;">
+                </p>
+            </fieldset>
+
+            <p style="text-align: center;">
+                <button type="submit" 
+                        style="background-color: #00796b; color: white; border: none; padding: 12px 25px; 
+                               border-radius: 8px; font-size: 16px; cursor: pointer; transition: background 0.3s;">
+                    Login as Organiser
+                </button>
+            </p>
+        </form>
+        
+        <div style="margin-top: 25px; text-align: center;">
+            <p>
+                <a href="{% url 'login_view' %}" 
+                   style="color: #004d40; text-decoration: none; font-weight: 600;">← Back to Login Options</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Input focus styling
+        const inputs = document.querySelectorAll("input");
+        inputs.forEach(input => {
+            input.addEventListener("focus", () => input.style.borderColor = "#00796b");
+            input.addEventListener("blur", () => input.style.borderColor = "#b2dfdb");
+        });
+    </script>
+
+</body>
+</html>

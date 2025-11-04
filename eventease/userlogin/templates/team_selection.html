@@ -1,0 +1,85 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Team Selection - EventEase</title>
+</head>
+<body style="margin: 0; font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #f0f7ff, #76e2ee); color: #333;">
+
+    <div style="max-width: 900px; margin: 40px auto; background: #ffffff; padding: 30px 40px; border-radius: 18px; box-shadow: 0 8px 20px rgba(0,0,0,0.1);">
+        <h1 style="text-align: center; color: #0277bd; margin-bottom: 10px;">Team Selection</h1>
+        <hr style="border: none; border-top: 2px solid #b3e5fc; width: 80px; margin: 10px auto 25px auto;">
+
+        <h2 style="text-align: center; color: #01579b;">Selected Event: <span style="color: #0288d1;">{{ selected_event.ename }}</span></h2>
+        <p style="text-align: center; font-size: 15px; color: #555;">Registration Type: <strong style="color: #0288d1;">{{ registration_type|title }}</strong></p>
+
+        {% if registration_type == 'team' %}
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 25px; margin-top: 40px;">
+
+                <!-- Create Team Card -->
+                <div style="flex: 1 1 350px; background: #ffffff; border: 1px solid #b3e5fc; border-radius: 16px; padding: 25px; box-shadow: 0 6px 14px rgba(0,0,0,0.08); transition: transform 0.2s ease; text-align: center;">
+                    <h3 style="color: #01579b; margin-bottom: 8px;">Option 1: Create New Team</h3>
+                    <p style="color: #555;">Become a team leader and create a new team.</p>
+                    <form method="get" action="{% url 'create_team' %}" style="margin-top: 15px;">
+                        <input type="hidden" name="event_id" value="{{ selected_event.id }}">
+                        <input type="hidden" name="registration_type" value="team">
+                        <button type="submit" style="background: #0288d1; color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-size: 15px; transition: 0.3s;">
+                            Create New Team
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Join Team Card -->
+                <div style="flex: 1 1 350px; background: #ffffff; border: 1px solid #b3e5fc; border-radius: 16px; padding: 25px; box-shadow: 0 6px 14px rgba(0,0,0,0.08); transition: transform 0.2s ease; text-align: center;">
+                    <h3 style="color: #01579b; margin-bottom: 8px;">Option 2: Join Existing Team</h3>
+                    <p style="color: #555;">Join an existing team for this event.</p>
+
+                    <form method="post" action="{% url 'join_team' %}" style="margin-top: 15px;">
+                        {% csrf_token %}
+                        <input type="hidden" name="event_id" value="{{ selected_event.id }}">
+                        
+                        <fieldset style="border: 1px solid #81d4fa; border-radius: 10px; padding: 15px; text-align: left; margin-top: 10px;">
+                            <legend style="font-weight: 600; color: #0288d1;">Available Teams</legend>
+                            {% for team in available_teams %}
+                                <div style="margin-bottom: 10px;">
+                                    <input type="radio" name="team_id" value="{{ team.team_id }}" id="team_{{ team.team_id }}">
+                                    <label for="team_{{ team.team_id }}" style="margin-left: 5px; color: #333;">
+                                        <strong>{{ team.team_name }}</strong> ({{ team.team_id }})
+                                    </label>
+                                </div>
+                            {% empty %}
+                                <p style="color: #777;">No teams available for this event.</p>
+                            {% endfor %}
+                        </fieldset>
+
+                        {% if available_teams %}
+                            <button type="submit" style="margin-top: 18px; background: #0288d1; color: white; border: none; padding: 12px 25px; border-radius: 8px; font-size: 15px; cursor: pointer; transition: 0.3s;">
+                                Join Selected Team
+                            </button>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+
+        {% else %}
+            <!-- Individual Registration -->
+            <div style="margin-top: 40px; background: #ffffff; border: 1px solid #b3e5fc; padding: 30px; border-radius: 16px; text-align: center; box-shadow: 0 6px 14px rgba(0,0,0,0.08);">
+                <h2 style="color: #01579b;">Individual Registration</h2>
+                <p style="color: #555;">Register as an individual participant for this event.</p>
+                <form method="get" action="{% url 'create_team' %}" style="margin-top: 15px;">
+                    <input type="hidden" name="event_id" value="{{ selected_event.id }}">
+                    <input type="hidden" name="registration_type" value="individual">
+                    <button type="submit" style="background: #0288d1; color: white; border: none; padding: 12px 25px; border-radius: 8px; font-size: 15px; cursor: pointer; transition: 0.3s;">
+                        Register as Individual
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+
+        <p style="text-align: center; margin-top: 30px;">
+            <a href="{% url 'registration_type_selection' %}?event_id={{ selected_event.id }}" style="color: #0277bd; text-decoration: none; font-weight: 500;">← Back to Registration Type</a>
+        </p>
+    </div>
+</body>
+</html>

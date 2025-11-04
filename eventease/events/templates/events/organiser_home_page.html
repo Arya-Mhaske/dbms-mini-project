@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organiser Dashboard - EventEase</title>
+</head>
+<body style="margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #f0f7ff, #76e2ee); color: #333; display: flex; height: 100vh; overflow: hidden;">
+
+    <!-- Sidebar -->
+    <div style="width: 280px; background-color: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); box-shadow: 4px 0 12px rgba(0,0,0,0.1); padding: 30px 20px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+            <h2 style="text-align: center; color: #0077b6; font-size: 1.6rem; margin-bottom: 1.5rem;">Organiser Panel</h2>
+            
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div style="background-color: #dff6ff; border-radius: 50%; width: 90px; height: 90px; margin: 0 auto 10px auto; display: flex; align-items: center; justify-content: center; font-size: 36px; color: #0077b6; font-weight: bold;">
+                    {{ organiser.fname|first }}
+                </div>
+                <p style="margin: 0; font-size: 1.1rem; font-weight: 600;">{{ organiser.fname }} {{ organiser.lname }}</p>
+                <p style="color: #555; font-size: 0.9rem;">Organiser</p>
+            </div>
+
+            <div style="font-size: 0.9rem; line-height: 1.6;">
+                <p><strong>Reg No:</strong> {{ organiser.regno }}</p>
+                <p><strong>Designation:</strong> {{ organiser.designation }}</p>
+                <p><strong>College:</strong> {{ organiser.college }}</p>
+                <p><strong>Department:</strong> {{ organiser.department }}</p>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="{% url 'organiser_logout' %}" style="text-decoration: none; background-color: #0077b6; color: white; padding: 10px 24px; border-radius: 8px; font-weight: 500; transition: 0.3s;">Logout</a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div style="flex: 1; padding: 40px; overflow-y: auto;">
+        <h1 style="color: #023e8a; margin-bottom: 10px;">Welcome, {{ organiser.fname }}!</h1>
+        <p style="color: #555;">You are logged in as an <strong>Event Organiser</strong>.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div style="margin: 1rem 0; font-weight: 600; color:
+                    {% if message.tags == 'error' %}red
+                    {% elif message.tags == 'warning' %}orange
+                    {% elif message.tags == 'success' %}green
+                    {% else %}#333{% endif %};">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Create Event -->
+        <div style="background-color: rgba(255,255,255,0.9); border-radius: 12px; padding: 20px; margin-top: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+            <h3 style="color: #0077b6;">Create New Event</h3>
+            <form method="post" action="{% url 'create_event' %}">
+                {% csrf_token %}
+                <label style="font-weight: 600;">Event Name</label>
+                <input type="text" name="ename" required style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #ccc; margin-bottom: 10px;">
+
+                <label style="font-weight: 600;">Event Description</label>
+                <textarea name="edescription" rows="3" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #ccc; margin-bottom: 10px;"></textarea>
+
+                <label style="font-weight: 600;">Start Date</label>
+                <input type="datetime-local" name="startdate" required style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #ccc; margin-bottom: 10px;">
+
+                <label style="font-weight: 600;">End Date</label>
+                <input type="datetime-local" name="enddate" required style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #ccc; margin-bottom: 10px;">
+
+                <label style="font-weight: 600;">Venue</label>
+                <select name="venue_id" required style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #ccc; margin-bottom: 10px;">
+                    <option value="">Select Venue</option>
+                    {% for venue in venues %}
+                    <option value="{{ venue.id }}">{{ venue.address }} (Capacity: {{ venue.capacity }})</option>
+                    {% endfor %}
+                </select>
+
+                <label style="font-weight: 600;">Status</label>
+                <select name="status" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #ccc; margin-bottom: 10px;">
+                    <option value="planning">Planning</option>
+                    <option value="active">Active</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+
+                <button type="submit" style="background-color: #0077b6; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Create Event</button>
+            </form>
+        </div>
+
+        <!-- Create Venue -->
+        <div style="background-color: rgba(255,255,255,0.9); border-radius: 12px; padding: 20px; margin-top: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+            <h3 style="color: #0077b6;">Create New Venue</h3>
+            <form method="post" action="{% url 'create_venue' %}">
+                {% csrf_token %}
+                <label style="font-weight: 600;">Venue Address</label>
+                <input type="text" name="address" required placeholder="e.g., PICT Auditorium" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #ccc; margin-bottom: 10px;">
+
+                <label style="font-weight: 600;">Capacity</label>
+                <input type="number" name="capacity" required min="1" placeholder="e.g., 300" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #ccc; margin-bottom: 10px;">
+
+                <label style="font-weight: 600;">Availability</label>
+                <select name="availability" required style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #ccc; margin-bottom: 10px;">
+                    <option value="true">Available</option>
+                    <option value="false">Not Available</option>
+                </select>
+
+                <button type="submit" style="background-color: #0077b6; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Create Venue</button>
+            </form>
+        </div>
+
+        <!-- Review Request -->
+        <div style="background-color: rgba(255,255,255,0.9); border-radius: 12px; padding: 20px; margin-top: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+            <h3 style="color: #0077b6;">Create Review Request</h3>
+            <form method="post" action="{% url 'create_review_request' %}">
+                {% csrf_token %}
+                <label style="font-weight: 600;">Select Event for Review</label>
+                <select name="event_id" required style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #ccc; margin-bottom: 10px;">
+                    <option value="">Select Event</option>
+                    {% for event in events %}
+                        {% if event.id not in approved_event_ids %}
+                            <option value="{{ event.id }}">{{ event.ename }} (ID: {{ event.id }})</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+                <button type="submit" style="background-color: #0077b6; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Create Review Request</button>
+            </form>
+
+            {% if approved_event_ids %}
+            <div style="margin-top: 10px; background-color: #e8f5e8; padding: 10px; border-radius: 6px; color: #2e7d32;">
+                <strong>Note:</strong> Approved events are hidden and cannot have new review requests.
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Plan Requests -->
+        <div style="background-color: rgba(255,255,255,0.9); border-radius: 12px; padding: 20px; margin-top: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+            <h3 style="color: #0077b6;">Plan Requests Status</h3>
+            {% if plan_requests %}
+                <table style="width: 100%; border-collapse: collapse; margin-top: 15px; border-radius: 8px; overflow: hidden;">
+                    <tr style="background-color: #0077b6; color: white;">
+                        <th style="padding: 10px; text-align: left;">Event Name</th>
+                        <th>Status</th>
+                        <th>Requested At</th>
+                        <th>Actions</th>
+                    </tr>
+                    {% for request in plan_requests %}
+                    <tr style="background-color: rgba(255,255,255,0.8); border-bottom: 1px solid #eee;">
+                        <td style="padding: 10px;">{{ request.event.ename }}</td>
+                        <td style="padding: 10px; font-weight: 600; color:
+                            {% if request.status == 'REVIEW' %}orange
+                            {% elif request.status == 'APPROVED' %}green
+                            {% elif request.status == 'REJECTED' %}red
+                            {% else %}black{% endif %};">
+                            {{ request.status }}
+                        </td>
+                        <td style="padding: 10px;">{{ request.requested_at|date:"M d, Y H:i" }}</td>
+                        <td style="padding: 10px;">
+                            <a href="{% url 'view_request_details' request.request_id %}" style="color: #0077b6; text-decoration: none;">View</a>
+                            {% if request.status == 'REVIEW' %}
+                                | <form method="post" action="{% url 'delete_request' %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="request_id" value="{{ request.request_id }}">
+                                    <button type="submit" style="background:none;border:none;color:red;cursor:pointer;">Delete</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            {% else %}
+                <p>No requests found.</p>
+            {% endif %}
+        </div>
+
+        <!-- Quick Links -->
+        <div style="background-color: rgba(255,255,255,0.9); border-radius: 12px; padding: 20px; margin-top: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+            <h3 style="color: #0077b6;">Quick Actions</h3>
+            <ul style="list-style: none; padding: 0;">
+                <li style="margin: 6px 0;"><a href="{% url 'view_events' %}" style="color: #0077b6; text-decoration: none; font-weight: 600;">View All Events</a></li>
+                <li style="margin: 6px 0;"><a href="{% url 'view_participants' %}" style="color: #0077b6;text-decoration: none;">View Participants</a></li>
+                <li style="margin: 6px 0;"><a href="{% url 'view_volunteers' %}" style="color: #0077b6;text-decoration: none;">View Volunteers</a></li>
+                <li style="margin: 6px 0;"><a href="{% url 'view_judges' %}" style="color: #0077b6;text-decoration: none;">View Judges</a></li>
+                <li style="margin: 6px 0;"><a href="{% url 'view_teams' %}" style="color: #0077b6;text-decoration: none;">View Teams</a></li>
+                <li style="margin: 6px 0;"><a href="{% url 'view_sponsors' %}" style="color: #0077b6;text-decoration: none;">View Sponsors</a></li>
+                <li style="margin: 6px 0;"><a href="{% url 'view_equipment' %}" style="color: #0077b6;text-decoration: none;">View Equipment</a></li>
+                <li style="margin: 6px 0;"><a href="{% url 'view_venues' %}" style="color: #0077b6;text-decoration: none;">View Venues</a></li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
+
+

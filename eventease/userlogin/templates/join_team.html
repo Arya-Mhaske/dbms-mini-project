@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Join Team - EventEase</title>
+</head>
+<body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #f0f7ff, #76e2ee);
+ margin: 0; padding: 0;">
+
+    <div style="max-width: 700px; margin: 60px auto; background-color: #ffffff; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);">
+        
+        <h1 style="text-align: center; color: #2c3e50; margin-bottom: 30px;">Join Existing Team</h1>
+        
+        <div style="background-color: #eef3ff; padding: 15px 20px; border-radius: 8px; margin-bottom: 20px;">
+            <h2 style="color: #1a73e8; margin: 0;">Selected Event: {{ selected_event.ename }}</h2>
+            <p style="color: #555; margin-top: 8px;">{{ selected_event.edescription }}</p>
+        </div>
+
+        {% if error_message %}
+            <p style="color: #e74c3c; background-color: #fdecea; border: 1px solid #f5b7b1; padding: 10px 15px; border-radius: 8px; text-align: center;">
+                {{ error_message }}
+            </p>
+        {% endif %}
+
+        <form method="post" style="margin-top: 25px;">
+            {% csrf_token %}
+            <input type="hidden" name="event_id" value="{{ selected_event.id }}">
+            
+            <fieldset style="border: 2px solid #e0e0e0; border-radius: 10px; padding: 20px; margin-bottom: 25px;">
+                <legend style="color: #1a73e8; font-weight: bold; padding: 0 10px;">Available Teams</legend>
+
+                {% for team in available_teams %}
+                    <div style="background-color: #f8faff; border: 1px solid #e3e8f0; border-radius: 8px; padding: 12px 15px; margin-bottom: 10px; transition: 0.3s;">
+                        <input type="radio" name="team_id" value="{{ team.team_id }}" id="team_{{ team.team_id }}" style="margin-right: 10px; transform: scale(1.2); cursor: pointer;">
+                        <label for="team_{{ team.team_id }}" style="cursor: pointer; color: #2c3e50;">
+                            <strong style="color: #1a73e8;">{{ team.team_name }}</strong> 
+                            <span style="color: #555;">({{ team.team_id }})</span>
+                        </label>
+                    </div>
+                {% empty %}
+                    <p style="color: #777; text-align: center; margin-top: 15px;">No teams available for this event.</p>
+                {% endfor %}
+            </fieldset>
+            
+            {% if available_teams %}
+                <div style="text-align: center;">
+                    <button type="submit" style="background-color: #1a73e8; color: white; padding: 10px 25px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; transition: background-color 0.3s;">
+                        Join Selected Team
+                    </button>
+                </div>
+            {% endif %}
+        </form>
+        
+        <p style="text-align: center; margin-top: 25px;">
+            <a href="{% url 'team_selection' %}?event_id={{ selected_event.id }}&registration_type=team" style="color: #1a73e8; text-decoration: none; font-weight: 500;">
+                ← Back to Team Selection
+            </a>
+        </p>
+    </div>
+</body>
+</html>

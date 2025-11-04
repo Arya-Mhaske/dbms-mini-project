@@ -1,0 +1,182 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Performances - EventEase</title>
+</head>
+<body style="margin-top: 20px; margin-bottom: 10px; font-family: 'Segoe UI', Tahoma, sans-serif; background: linear-gradient(135deg, #f0f7ff, #76e2ee); display: flex; min-height: 100vh;">
+
+    <!-- Sidebar -->
+    <div style="width: 260px; background-color: #3c78a3; color: white; padding: 30px 20px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+            <h2 style="margin-top: 0; font-size: 24px; text-align: center;">EventEase</h2>
+            <hr style="border: 0; border-top: 1px solid #555; margin: 20px 0;">
+            <div>
+                <h4 style="margin: 10px 0; font-size: 16px;">Authority Info</h4>
+                <p><strong>Event:</strong> {{ selected_event.ename }}</p>
+                <p><strong>ID:</strong> {{ selected_event.id }}</p>
+                <p><strong>Status:</strong> {{ selected_event.status }}</p>
+            </div>
+        </div>
+        <div>
+            <a href="{% url 'organiser_logout' %}" style="color: #ff6b6b; text-decoration: none; font-weight: bold;">Logout →</a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div style="flex: 1; padding: 30px 50px; overflow-y: auto;">
+        <h1 style="font-size: 26px; color: #1b2430; margin-bottom: 10px;">Manage Performances</h1>
+        <a href="{% url 'send_request_to_authority' %}" style="text-decoration: none; color: #0077cc;">← Back to Event Planning Dashboard</a>
+
+        <!-- Messages -->
+        {% if messages %}
+            <div style="margin-top: 20px;">
+                {% for message in messages %}
+                    <div style="padding: 10px; border-radius: 5px; margin-bottom: 10px; color: white; background-color: 
+                        {% if message.tags == 'error' %}#ff6b6b
+                        {% elif message.tags == 'warning' %}#f4b400
+                        {% else %}#00b894{% endif %};">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Create Performance Card -->
+        <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-top: 30px;">
+            <h3 style="margin-top: 0; color: #1b2430;">Create New Performance</h3>
+            <form method="post" action="{% url 'manage_performances_dedicated' %}">
+                {% csrf_token %}
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+
+                    <div>
+                        <label for="participant_id_performance" style="display: block; font-weight: 600;">Select Participant:</label>
+                        <select id="participant_id_performance" name="participant_id" required
+                            style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc;">
+                            <option value="">Select Participant</option>
+                            {% for participant in participants %}
+                                {% if participant.ename == selected_event.ename %}
+                                <option value="{{ participant.id }}">{{ participant.fname }} {{ participant.lname }} ({{ participant.regno }}) - {{ participant.ename }}</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div style="display: flex; gap: 20px;">
+                        <div style="flex: 1;">
+                            <label for="starttime" style="display: block; font-weight: 600;">Start Time:</label>
+                            <input type="datetime-local" id="starttime" name="starttime" required
+                                style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc;">
+                        </div>
+                        <div style="flex: 1;">
+                            <label for="endtime" style="display: block; font-weight: 600;">End Time:</label>
+                            <input type="datetime-local" id="endtime" name="endtime" required
+                                style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc;">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="pdescription" style="display: block; font-weight: 600;">Performance Description:</label>
+                        <textarea id="pdescription" name="pdescription" rows="3" placeholder="Describe the performance details"
+                            style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc;"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="genre" style="display: block; font-weight: 600;">Genre:</label>
+                        <input type="text" id="genre" name="genre" required placeholder="e.g., Classical, Rock, Dance, Comedy"
+                            style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc;">
+                    </div>
+
+                    <div>
+                        <label for="equipment_id_performance" style="display: block; font-weight: 600;">Select Equipment:</label>
+                        <select id="equipment_id_performance" name="equipment_id" required
+                            style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc;">
+                            <option value="">Select Equipment</option>
+                            {% for item in equipment %}
+                            <option value="{{ item.id }}">{{ item.name }} - {{ item.location }} ({{ item.fragility }} fragility)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit"
+                        style="background-color: #0077cc; color: white; border: none; border-radius: 6px; padding: 10px 15px; cursor: pointer; font-weight: bold;">
+                        Create Performance
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Current Performances -->
+        <div style="background: white; width: 1900px; padding: 25px; border-radius: 10px; margin-top: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+            <h3 style="margin-top: 0;">Current Performances</h3>
+            {% if performances %}
+            <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                <tr style="background-color: #0077cc; color: white;">
+                    <th style="padding: 10px;">Participant</th>
+                    <th style="padding: 10px;">Start</th>
+                    <th style="padding: 10px;">End</th>
+                    <th style="padding: 10px;">Description</th>
+                    <th style="padding: 10px;">Genre</th>
+                    <th style="padding: 10px;">Equipment</th>
+                    <th style="padding: 10px;">Status</th>
+                    <th style="padding: 10px;">Action</th>
+                </tr>
+                {% for performance in performances %}
+                <tr style="background-color: {% cycle '#f9f9f9' 'white' %}; text-align: center;">
+                    <td style="padding: 10px;">{{ performance.participant.fname }} {{ performance.participant.lname }} ({{ performance.participant.regno }})</td>
+                    <td style="padding: 10px;">{{ performance.starttime }}</td>
+                    <td style="padding: 10px;">{{ performance.endtime }}</td>
+                    <td style="padding: 10px;">{{ performance.pdescription|default:"-" }}</td>
+                    <td style="padding: 10px;">{{ performance.genre }}</td>
+                    <td style="padding: 10px;">{{ performance.equipment.name }}</td>
+                    <td style="padding: 10px;">{{ performance.status }}</td>
+                    <td style="padding: 10px;">
+                        <form method="post" action="{% url 'manage_performances_dedicated' %}" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete_performance">
+                            <input type="hidden" name="performance_id" value="{{ performance.id }}">
+                            <button type="submit" style="color: white; background-color: #ff6b6b; border: none; border-radius: 5px; padding: 5px 10px; cursor: pointer;">DELETE</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+
+            <div style="background-color: #f0f8ff; padding: 10px; margin-top: 15px; border-radius: 8px;">
+                <h4 style="margin: 0;">Performance Summary</h4>
+                <p><strong>Total Performances:</strong> {{ performances|length }}</p>
+                <p><strong>Event:</strong> {{ selected_event.ename }}</p>
+                <p><strong>Duration:</strong> {{ selected_event.startdate }} to {{ selected_event.enddate }}</p>
+            </div>
+            {% else %}
+            <p>No performances created yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Schedule Overview -->
+        <div style="background: white; padding: 25px; border-radius: 10px; margin-top: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+            <h3 style="margin-top: 0;">Performance Schedule Overview</h3>
+            {% if performances %}
+            <div style="background-color: #f9f9f9; padding: 15px; border-radius: 8px;">
+                <h4 style="margin-top: 0;">Upcoming Performances</h4>
+                {% for performance in performances %}
+                <div style="border-left: 3px solid #007bff; padding-left: 10px; margin: 10px 0;">
+                    <p><strong>{{ performance.participant.fname }} {{ performance.participant.lname }}</strong></p>
+                    <p><strong>Time:</strong> {{ performance.starttime }} - {{ performance.endtime }}</p>
+                    <p><strong>Genre:</strong> {{ performance.genre }}</p>
+                    <p><strong>Equipment:</strong> {{ performance.equipment.name }}</p>
+                    {% if performance.pdescription %}
+                    <p><strong>Description:</strong> {{ performance.pdescription }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p>No performances scheduled yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
+

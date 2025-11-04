@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Authority Dashboard - EventEase</title>
+</head>
+<body style="
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #f0f7ff, #76e2ee);
+    color: #333;
+    height: 100vh;
+    display: flex;
+">
+
+    <!-- Sidebar -->
+    <div style="
+        width: 270px;
+        background-color: #ffffff;
+        box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        padding: 30px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        margin-top: 20px;
+        margin-bottom: 20px;
+        border-radius: 10px;
+    ">
+        <div>
+            <h2 style="color: #0078b0; text-align: center; margin-bottom: 30px;">EventEase</h2>
+            <div style="text-align: center;">
+                <div style="width: 80px; height: 80px; border-radius: 50%; background-color: #e8f9ff; margin: 0 auto 10px auto; display: flex; align-items: center; justify-content: center; font-size: 2em; color: #0078b0;">
+                    {{ authority.fname|first }}{{ authority.lname|first }}
+                </div>
+                <h3 style="margin: 5px 0; color: #0078b0;">{{ authority.fname }} {{ authority.lname }}</h3>
+                <p style="margin: 0; color: #555;">{{ authority.designation }}</p>
+            </div>
+
+            <hr style="margin: 25px 0; border: 0; border-top: 1px solid #ddd;">
+
+            <div style="font-size: 0.95em; color: #444; line-height: 1.8;">
+                <p><strong>Reg No:</strong> {{ authority.regno }}</p>
+                <p><strong>College:</strong><br>{{ authority.college }}</p>
+                <p><strong>Department:</strong><br>{{ authority.department }}</p>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="{% url 'authority_logout' %}" 
+                style="display: inline-block; background-color: #0078b0; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: bold; transition: 0.2s;">
+                Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Content -->
+    <div style="flex: 1; padding: 40px; overflow-y: auto;">
+        <h1 style="color: #0078b0; margin-top: 0;">Welcome, {{ authority.fname }}!</h1>
+        <p style="font-size: 1.1em; color: #555;">You are logged in as an <strong>Event Authority</strong>.</p>
+
+        <div style="margin-top: 30px;">
+            <h2 style="color: #0078b0; border-bottom: 2px solid #b3e8f1; padding-bottom: 5px;">Plan Requests Review</h2>
+
+            {% if plan_requests %}
+                <div style="background-color: #fff; padding: 25px; margin: 20px 0; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                    <h3 style="margin-top: 0; color: #0093c7;">Pending Review Requests ({{ plan_requests|length }})</h3>
+                    <table style="width: 100%; border-collapse: collapse; border-radius: 8px; overflow: hidden; font-size: 0.95em;">
+                        <thead>
+                            <tr style="background-color: #e6f6ff; text-align: left;">
+                                <th style="padding: 10px;">Event Name</th>
+                                <th style="padding: 10px;">Status</th>
+                                <th style="padding: 10px;">Requested At</th>
+                                <th style="padding: 10px;">Confirmation Notes</th>
+                                <th style="padding: 10px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for request in plan_requests %}
+                            <tr style="border-bottom: 1px solid #d6f0f6;">
+                                <td style="padding: 10px;">{{ request.event.ename }}</td>
+                                <td style="padding: 10px; color: orange; font-weight: bold;">{{ request.status }}</td>
+                                <td style="padding: 10px;">{{ request.requested_at|date:"M d, Y H:i" }}</td>
+                                <td style="padding: 10px;">{{ request.confirmation_notes|default:"-" }}</td>
+                                <td style="padding: 10px;">
+                                    <a href="{% url 'view_request_details' request.request_id %}" 
+                                        style="color: #0078b0; text-decoration: none; font-weight: 500;">Review</a> |
+                                    <form method="post" action="{% url 'approve_request' %}" style="display: inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="request_id" value="{{ request.request_id }}">
+                                        <input type="hidden" name="approval_notes" value="Approved by authority">
+                                        <button type="submit" onclick="return confirm('Are you sure you want to approve this request?')" 
+                                            style="color: green; background: none; border: none; cursor: pointer; text-decoration: underline;">Approve</button>
+                                    </form> |
+                                    <form method="post" action="{% url 'reject_request' %}" style="display: inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="request_id" value="{{ request.request_id }}">
+                                        <input type="hidden" name="rejection_notes" value="Rejected by authority">
+                                        <button type="submit" onclick="return confirm('Are you sure you want to reject this request?')" 
+                                            style="color: red; background: none; border: none; cursor: pointer; text-decoration: underline;">Reject</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p style="color: #555; background: #f8fbff; padding: 15px; border-radius: 10px; border: 1px solid #cde9f5;">
+                    No pending review requests found.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+
+</body>
+</html>

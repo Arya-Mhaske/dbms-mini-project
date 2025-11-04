@@ -1,0 +1,62 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Participant Registration - EventEase</title>
+</head>
+<body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+             background: linear-gradient(135deg, #f0f7ff, #76e2ee);
+             margin: 0; padding: 0; color: #333;">
+
+    <div style="max-width: 700px; margin: 60px auto; background: #ffffffcc; 
+                backdrop-filter: blur(8px); padding: 40px; border-radius: 16px; 
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1); text-align: center;">
+
+        <h1 style="color: #0d47a1; font-size: 28px; margin-bottom: 10px;">Participant Registration</h1>
+        <p style="font-size: 16px; color: #444; margin-bottom: 30px;">Select your preferred event to continue registration</p>
+
+        <h2 style="font-size: 22px; color: #1976d2; margin-bottom: 15px;">Step 1: Select an Event</h2>
+
+        <form method="post" action="{% url 'registration_type_selection' %}" 
+              style="text-align: left; display: inline-block; width: 100%; max-width: 600px;">
+            {% csrf_token %}
+
+            <fieldset style="border: 1px solid #90caf9; border-radius: 10px; padding: 20px; background: #f9fcff;">
+                <legend style="font-weight: 600; color: #1565c0;">Available Events</legend>
+
+                {% for event in events %}
+                    <div style="margin-bottom: 15px; padding: 15px; border: 1px solid #e3f2fd; border-radius: 10px; 
+                                background: #ffffff; transition: all 0.3s ease;">
+                        <input type="radio" name="event_id" value="{{ event.id }}" id="event_{{ event.id }}" 
+                               style="transform: scale(1.2); margin-right: 10px; vertical-align: middle;">
+                        <label for="event_{{ event.id }}" style="cursor: pointer;">
+                            <strong style="font-size: 18px; color: #0d47a1;">{{ event.ename }}</strong><br>
+                            <span style="font-size: 14px; color: #555;">{{ event.edescription }}</span><br>
+                            <small style="color: #777;">Start: {{ event.startdate|date:"M d, Y H:i" }} | End: {{ event.enddate|date:"M d, Y H:i" }}</small>
+                        </label>
+                    </div>
+                {% empty %}
+                    <p style="text-align: center; color: #757575;">No events available at the moment.</p>
+                {% endfor %}
+            </fieldset>
+
+            {% if events %}
+                <button type="submit" 
+                        style="margin-top: 25px; background: #1976d2; color: white; font-size: 16px; 
+                               border: none; padding: 12px 28px; border-radius: 8px; cursor: pointer; 
+                               transition: all 0.3s ease; display: block; width: 100%;">
+                    Next
+                </button>
+            {% endif %}
+        </form>
+
+        <p style="margin-top: 20px;">
+            <a href="{% url 'signup_landing' %}" 
+               style="color: #0d47a1; text-decoration: none; font-weight: 500;">
+               ← Back to Registration Options
+            </a>
+        </p>
+    </div>
+</body>
+</html>

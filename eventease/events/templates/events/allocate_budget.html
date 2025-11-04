@@ -1,0 +1,178 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+    <title>Allocate Budget - EventEase</title>
+</head>
+<body>
+    <h1>Allocate Budget for Event</h1>
+    <p><strong>Selected Event:</strong> {{ selected_event.ename }} (ID: {{ selected_event.id }})</p>
+    
+    <p><a href="{% url 'send_request_to_authority' %}">← Back to Event Planning</a></p>
+    
+    <!-- Display messages -->
+    <!-- {% if messages %}
+        {% for message in messages %}
+            <div style="color: {% if message.tags == 'error' %}red{% elif message.tags == 'warning' %}orange{% else %}green{% endif %};">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <hr>
+    
+    <!-- Budget Allocation Form -->
+    <!-- <h3>Allocate Event Budget</h3>
+    <form method="post" action="{% url 'allocate_event_budget_page' %}">
+        {% csrf_token %}
+        <p>
+            <label for="sponsor_id">Select Sponsor:</label>
+            <select id="sponsor_id" name="sponsor_id" required>
+                <option value="">Select Sponsor</option>
+                {% for sponsor in sponsors %}
+                <option value="{{ sponsor.id }}">{{ sponsor.cname }} - {{ sponsor.sponsor_title }} ({{ sponsor.ename }})</option>
+                {% endfor %}
+            </select>
+        </p>
+        <p>
+            <label for="tier_id_budget">Select Sponsor Tier:</label>
+            <select id="tier_id_budget" name="tier_id" required>
+                <option value="">Select Tier</option>
+                {% for tier in sponsor_tiers %}
+                <option value="{{ tier.id }}">{{ tier.tier_name }}</option>
+                {% endfor %}
+            </select>
+        </p>
+        <p>
+            <label for="allotted_amount">Allotted Amount (Auto-calculated based on tier):</label>
+            <input type="number" id="allotted_amount" name="allotted_amount" step="0.01" readonly>
+        </p>
+        <button type="submit">Allocate Budget</button>
+    </form>
+    
+    <hr>
+    
+    <p><a href="{% url 'organiser_logout' %}">Logout</a></p>
+    
+    <script>
+        // Auto-calculate budget amount based on sponsor tier
+        document.getElementById('tier_id_budget').addEventListener('change', function() {
+            const tierSelect = this;
+            const amountInput = document.getElementById('allotted_amount');
+            const selectedOption = tierSelect.options[tierSelect.selectedIndex];
+            
+            if (selectedOption.value) {
+                const tierId = selectedOption.value;
+                // Define budget amounts based on tier (you can modify these values)
+                const tierBudgets = {
+                    '1': 100000,  // Premium tier
+                    '2': 75000,   // Gold tier
+                    '3': 50000,   // Silver tier
+                    '4': 25000    // Bronze tier
+                };
+                
+                const budget = tierBudgets[tierId] || 0;
+                amountInput.value = budget;
+            } else {
+                amountInput.value = '';
+            }
+        });
+    </script>
+</body>
+</html> --> 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Allocate Budget - EventEase</title>
+</head>
+<body style="margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;padding: 30px; background: linear-gradient(135deg, #f0f7ff, #76e2ee); min-height: 100vh; display: flex; justify-content: center; align-items: center;">
+
+    <div style="background: #ffffff; width: 480px; padding: 30px 40px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);">
+        <h1 style="text-align: center; color: #0a3d62; margin-bottom: 10px;">Allocate Budget</h1>
+        <p style="text-align: center; color: #555; margin-bottom: 25px;">
+            <strong>Selected Event:</strong> {{ selected_event.ename }} (ID: {{ selected_event.id }})
+        </p>
+
+        <p style="text-align: center; margin-bottom: 20px;">
+            <a href="{% url 'send_request_to_authority' %}" style="color: #0078d7; text-decoration: none; font-weight: 500;">← Back to Event Planning</a>
+        </p>
+
+        <!-- Display messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div style="margin-bottom: 15px; padding: 10px; border-radius: 8px; text-align: center;
+                    color: {% if message.tags == 'error' %}#b30000{% elif message.tags == 'warning' %}#996600{% else %}#006600{% endif %};
+                    background-color: {% if message.tags == 'error' %}#ffe6e6{% elif message.tags == 'warning' %}#fff8e1{% else %}#e6ffe6{% endif %};">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post" action="{% url 'allocate_event_budget_page' %}" style="display: flex; flex-direction: column; gap: 18px;">
+            {% csrf_token %}
+
+            <div>
+                <label for="sponsor_id" style="display: block; margin-bottom: 6px; color: #333; font-weight: 500;">Select Sponsor</label>
+                <select id="sponsor_id" name="sponsor_id" required
+                    style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px;">
+                    <option value="">Select Sponsor</option>
+                    {% for sponsor in sponsors %}
+                        <option value="{{ sponsor.id }}">{{ sponsor.cname }} - {{ sponsor.sponsor_title }} ({{ sponsor.ename }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="tier_id_budget" style="display: block; margin-bottom: 6px; color: #333; font-weight: 500;">Select Sponsor Tier</label>
+                <select id="tier_id_budget" name="tier_id" required
+                    style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px;">
+                    <option value="">Select Tier</option>
+                    {% for tier in sponsor_tiers %}
+                        <option value="{{ tier.id }}">{{ tier.tier_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="allotted_amount" style="display: block; margin-bottom: 6px; color: #333; font-weight: 500;">Allotted Amount</label>
+                <input type="number" id="allotted_amount" name="allotted_amount" step="0.01" readonly
+                    style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; background: #f9f9f9; font-size: 15px;">
+            </div>
+
+            <button type="submit"
+                style="margin-top: 10px; padding: 12px; background: #0078d7; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.3s;">
+                Allocate Budget
+            </button>
+        </form>
+
+        <p style="text-align: center; margin-top: 20px;">
+            <a href="{% url 'organiser_logout' %}" style="color: #ff4b4b; text-decoration: none; font-weight: 500;">Logout</a>
+        </p>
+    </div>
+
+    <script>
+        // Auto-calculate budget amount based on sponsor tier
+        document.getElementById('tier_id_budget').addEventListener('change', function() {
+            const tierSelect = this;
+            const amountInput = document.getElementById('allotted_amount');
+            const selectedOption = tierSelect.options[tierSelect.selectedIndex];
+            
+            if (selectedOption.value) {
+                const tierId = selectedOption.value;
+                const tierBudgets = {
+                    '1': 100000,  // Premium
+                    '2': 75000,   // Gold
+                    '3': 50000,   // Silver
+                    '4': 25000    // Bronze
+                };
+                amountInput.value = tierBudgets[tierId] || 0;
+            } else {
+                amountInput.value = '';
+            }
+        });
+    </script>
+
+</body>
+</html>
+

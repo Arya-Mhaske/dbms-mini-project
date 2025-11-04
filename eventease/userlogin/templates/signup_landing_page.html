@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>EventEase - Registration</title>
+</head>
+<body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;background: linear-gradient(135deg, #f0f7ff, #76e2ee);
+ margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh;">
+
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h1 style="font-size: 36px; color: #2c3e50; margin-bottom: 10px;">EventEase</h1>
+        <p style="font-size: 18px; color: #555;">Choose your role to get started</p>
+    </div>
+
+    <div style="display: flex; justify-content: center; gap: 30px; margin-bottom: 40px;">
+        
+        <!-- Participant Card -->
+        <div style="background-color: white; width: 260px; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); text-align: center; transition: transform 0.3s ease, box-shadow 0.3s ease;">
+            <h2 style="color: #1565c0; margin-bottom: 10px;">Participant</h2>
+            <p style="color: #555;">Register for events and participate in competitions</p>
+            <a href="{% url 'signup_participant_page' %}" style="display: inline-block; margin-top: 10px; background-color: #1565c0; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold;">Register</a>
+        </div>
+
+        <!-- Volunteer Card -->
+        <div style="background-color: white; width: 260px; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); text-align: center; transition: transform 0.3s ease, box-shadow 0.3s ease;">
+            <h2 style="color: #2e7d32; margin-bottom: 10px;">Volunteer</h2>
+            <p style="color: #555;">Help organize and manage events</p>
+            <a href="{% url 'signup_view_for_volunteer' %}" style="display: inline-block; margin-top: 10px; background-color: #2e7d32; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold;">Register</a>
+        </div>
+
+        <!-- Judge Card -->
+        <div style="background-color: white; width: 260px; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); text-align: center; transition: transform 0.3s ease, box-shadow 0.3s ease;">
+            <h2 style="color: #6a1b9a; margin-bottom: 10px;">Judge</h2>
+            <p style="color: #555;">Evaluate and judge participant performances</p>
+            <a href="{% url 'signup_view_for_judge' %}" style="display: inline-block; margin-top: 10px; background-color: #6a1b9a; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold;">Register</a>
+        </div>
+    </div>
+
+    <div style="text-align: center;">
+        <h3 style="color: #333;">Already Registered?</h3>
+        <a href="{% url 'login_view' %}" style="color: #1565c0; font-weight: bold; text-decoration: none;">Login to your account</a>
+    </div>
+
+</body>
+</html>

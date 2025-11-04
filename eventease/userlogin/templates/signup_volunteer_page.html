@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Volunteer Registration - EventEase</title>
+</head>
+<body style="margin: 0; font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #f0f7ff, #76e2ee); color: #333;">
+
+    <div style="max-width: 650px; margin: 40px auto; background: #fff; padding: 30px 40px; border-radius: 16px; box-shadow: 0 8px 18px rgba(0,0,0,0.1);">
+        <h1 style="text-align: center; color: #0277bd; margin-bottom: 8px;">Volunteer Registration</h1>
+        <p style="text-align: center; color: #555; margin-bottom: 25px;">Join as a volunteer to help organize and manage events</p>
+
+        {% if error_message %}
+            <p style="color: red; text-align: center; margin-bottom: 20px;">{{ error_message }}</p>
+        {% endif %}
+
+        <form method="post" style="display: flex; flex-direction: column; gap: 18px;">
+            {% csrf_token %}
+
+            <h2 style="color: #01579b; border-bottom: 2px solid #81d4fa; padding-bottom: 5px;">Account Information</h2>
+            <fieldset style="border: none; padding: 0;">
+                <legend style="font-weight: bold; color: #0277bd;">User Account Details</legend>
+
+                <label style="display: block; margin-top: 10px;">Username *</label>
+                {{ volunteer_form.username }}
+                <small style="color: #777;">Choose a unique username for login</small>
+
+                <label style="display: block; margin-top: 10px;">First Name *</label>
+                {{ volunteer_form.first_name }}
+
+                <label style="display: block; margin-top: 10px;">Last Name *</label>
+                {{ volunteer_form.last_name }}
+
+                <label style="display: block; margin-top: 10px;">Email *</label>
+                {{ volunteer_form.email }}
+
+                <label style="display: block; margin-top: 10px;">Password *</label>
+                {{ volunteer_form.password1 }}
+                <small style="color: #777;">Choose a strong password</small>
+
+                <label style="display: block; margin-top: 10px;">Confirm Password *</label>
+                {{ volunteer_form.password2 }}
+                <small style="color: #777;">Re-enter your password</small>
+            </fieldset>
+
+            <h2 style="color: #01579b; border-bottom: 2px solid #81d4fa; padding-bottom: 5px;">Volunteer Information</h2>
+            <fieldset style="border: none; padding: 0;">
+                <legend style="font-weight: bold; color: #0277bd;">Academic and Personal Details</legend>
+
+                <label style="display: block; margin-top: 10px;">Department *</label>
+                {{ volunteer_form.department }}
+                <small style="color: #777;">e.g., Computer Science, Electronics, Mechanical</small>
+
+                <label style="display: block; margin-top: 10px;">Academic Year *</label>
+                {{ volunteer_form.academic_year }}
+                <small style="color: #777;">Select your current academic year</small>
+
+                <label style="display: block; margin-top: 10px;">Roll Number *</label>
+                {{ volunteer_form.rollno }}
+                <small style="color: #777;">Your college roll number</small>
+
+                <label style="display: block; margin-top: 10px;">College Name *</label>
+                {{ volunteer_form.college_name }}
+                <small style="color: #777;">Name of your educational institution</small>
+            </fieldset>
+
+            <button type="submit" style="margin-top: 25px; background: linear-gradient(135deg, #4fc3f7, #0288d1); color: white; border: none; padding: 12px 20px; border-radius: 8px; font-size: 16px; cursor: pointer; transition: 0.3s;">
+                Register as Volunteer
+            </button>
+        </form>
+
+        <p style="text-align: center; margin-top: 20px;">
+            <a href="{% url 'signup_landing' %}" style="color: #0277bd; text-decoration: none; font-weight: 500;">← Back to Registration Options</a>
+        </p>
+    </div>
+
+</body>
+</html>

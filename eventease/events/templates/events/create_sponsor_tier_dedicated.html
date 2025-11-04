@@ -1,0 +1,157 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Sponsor Tier - EventEase</title>
+</head>
+<body style="margin: 0; font-family: 'Segoe UI', Tahoma, sans-serif; background: linear-gradient(135deg, #f0f7ff, #76e2ee); display: flex; min-height: 100vh;">
+
+    <!-- Sidebar -->
+    <div style="width: 260px; background-color: #3c78a3; color: white; padding: 30px 20px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+            <h2 style="margin-top: 0; font-size: 24px; text-align: center;">EventEase</h2>
+            <hr style="border: 0; border-top: 1px solid #555; margin: 20px 0;">
+            <div>
+                <h4 style="margin: 10px 0; font-size: 16px;">Authority Info</h4>
+                <p><strong>Event:</strong> {{ selected_event.ename }}</p>
+                <p><strong>ID:</strong> {{ selected_event.id }}</p>
+                <p><strong>Status:</strong> {{ selected_event.status }}</p>
+            </div>
+        </div>
+        <div>
+            <a href="{% url 'organiser_logout' %}" style="color: #ff6b6b; text-decoration: none; font-weight: bold;">Logout →</a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div style="flex: 1; padding: 30px 50px; overflow-y: auto;">
+        <h1 style="font-size: 26px; color: #1b2430; margin-bottom: 10px;">Create Sponsor Tier</h1>
+        <a href="{% url 'organiser_home_page' %}" style="text-decoration: none; color: #0077cc;">← Back to Event Planning Dashboard</a>
+
+        <!-- Messages -->
+        {% if messages %}
+            <div style="margin-top: 20px;">
+                {% for message in messages %}
+                    <div style="padding: 10px; border-radius: 5px; margin-bottom: 10px; color: white; background-color: 
+                        {% if message.tags == 'error' %}#ff6b6b
+                        {% elif message.tags == 'warning' %}#f4b400
+                        {% else %}#00b894{% endif %};">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Create Tier Card -->
+        <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-top: 30px;">
+            <h3 style="margin-top: 0; color: #1b2430;">Create New Sponsor Tier</h3>
+            <form method="post" action="{% url 'create_sponsor_tier_dedicated' %}">
+                {% csrf_token %}
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    <div>
+                        <label for="tier_name" style="display: block; font-weight: 600;">Tier Name:</label>
+                        <input type="text" id="tier_name" name="tier_name" required placeholder="Gold, Silver, Bronze"
+                               style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc;">
+                    </div>
+
+                    <div>
+                        <label for="benefits" style="display: block; font-weight: 600;">Benefits:</label>
+                        <textarea id="benefits" name="benefits" rows="3" required placeholder="Logo placement, Social media mentions, Booth space"
+                                  style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc;"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="provisions" style="display: block; font-weight: 600;">Provisions:</label>
+                        <textarea id="provisions" name="provisions" rows="3" required placeholder="Free tickets, Catering, Transportation"
+                                  style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc;"></textarea>
+                    </div>
+
+                    <button type="submit"
+                            style="background-color: #0077cc; color: white; border: none; border-radius: 6px; padding: 10px 15px; cursor: pointer; font-weight: bold;">
+                        Create Sponsor Tier
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Current Sponsor Tiers -->
+        <div style="background: white; padding: 25px; border-radius: 10px; margin-top: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+            <h3 style="margin-top: 0;">Current Sponsor Tiers</h3>
+            {% if sponsor_tiers %}
+            <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                <tr style="background-color: #0077cc; color: white;">
+                    <th style="padding: 10px;">Tier ID</th>
+                    <th style="padding: 10px;">Tier Name</th>
+                    <th style="padding: 10px;">Benefits</th>
+                    <th style="padding: 10px;">Provisions</th>
+                    <th style="padding: 10px;">Actions</th>
+                </tr>
+                {% for tier in sponsor_tiers %}
+                <tr style="background-color: {% cycle '#f9f9f9' 'white' %}; text-align: center;">
+                    <td style="padding: 10px;">{{ tier.tier_id }}</td>
+                    <td style="padding: 10px;">{{ tier.tier_name }}</td>
+                    <td style="padding: 10px;">{{ tier.benefits|join:", " }}</td>
+                    <td style="padding: 10px;">{{ tier.provisions|join:", " }}</td>
+                    <td style="padding: 10px;">
+                        <form method="post" action="{% url 'create_sponsor_tier_dedicated' %}" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete_sponsor_tier">
+                            <input type="hidden" name="tier_id" value="{{ tier.tier_id }}">
+                            <button type="submit" style="color: white; background-color: #ff6b6b; border: none; border-radius: 5px; padding: 5px 10px; cursor: pointer;">DELETE</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+
+            <div style="background-color: #f0f8ff; padding: 10px; margin-top: 15px; border-radius: 8px;">
+                <h4 style="margin: 0;">Sponsor Tiers Summary</h4>
+                <p><strong>Total Tiers:</strong> {{ sponsor_tiers|length }}</p>
+                <p><strong>Event:</strong> {{ selected_event.ename }}</p>
+            </div>
+            {% else %}
+            <p>No sponsor tiers created yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Sponsors -->
+        <div style="background: white; padding: 25px; border-radius: 10px; margin-top: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+            <h3 style="margin-top: 0;">Manage Sponsors</h3>
+            <p style="color: #555;"><strong>Note:</strong> Sponsors are managed separately. Use the sponsor management system to assign sponsors to tiers.</p>
+
+            {% if sponsors %}
+            <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                <tr style="background-color: #0077cc; color: white;">
+                    <th style="padding: 10px;">Sponsor Name</th>
+                    <th style="padding: 10px;">Title</th>
+                    <th style="padding: 10px;">Kind</th>
+                    <th style="padding: 10px;">Payment Status</th>
+                    <th style="padding: 10px;">Tier</th>
+                </tr>
+                {% for sponsor in sponsors %}
+                {% if sponsor.ename == selected_event.ename %}
+                <tr style="background-color: {% cycle '#f9f9f9' 'white' %}; text-align: center;">
+                    <td style="padding: 10px;">{{ sponsor.cname }}</td>
+                    <td style="padding: 10px;">{{ sponsor.sponsor_title }}</td>
+                    <td style="padding: 10px;">{{ sponsor.sponsorship_kind }}</td>
+                    <td style="padding: 10px;">{{ sponsor.payment_status }}</td>
+                    <td style="padding: 10px;">
+                        {% for tier in sponsor_tiers %}
+                            {% if tier.tier_id == sponsor.tier_id %}
+                                {{ tier.tier_name }}
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </table>
+            {% else %}
+            <p>No sponsors assigned to this event yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
+

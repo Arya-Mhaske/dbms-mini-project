@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Join Team Registration - EventEase</title>
+</head>
+<body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #f0f7ff, #76e2ee);
+ margin: 0; padding: 0;">
+
+    <div style="max-width: 700px; margin: 60px auto; background-color: #ffffff; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);">
+        
+        <h1 style="text-align: center; color: #2c3e50; margin-bottom: 30px;">Join Team Registration</h1>
+        
+        <div style="background-color: #eef3ff; padding: 15px 20px; border-radius: 8px; margin-bottom: 20px;">
+            <h2 style="color: #1a73e8; margin: 0;">Selected Event: {{ selected_event.ename }}</h2>
+            <p style="color: #555; margin-top: 8px;">{{ selected_event.edescription }}</p>
+        </div>
+
+        <div style="background-color: #e9f7ef; padding: 15px 20px; border-radius: 8px; margin-bottom: 25px;">
+            <h2 style="color: #1e8449; margin: 0;">Selected Team: {{ selected_team.team_name }}</h2>
+            <p style="color: #333; margin-top: 8px;">Team ID: <strong>{{ selected_team.team_id }}</strong></p>
+        </div>
+        
+        <h2 style="color: #2c3e50; border-bottom: 2px solid #1a73e8; padding-bottom: 5px; margin-bottom: 10px;">Participant Registration</h2>
+        <p style="color: #666;">Fill out your details to join this team</p>
+        
+        <form method="post" action="{% url 'join_team_registration' %}" style="margin-top: 25px;">
+            {% csrf_token %}
+            <input type="hidden" name="event_id" value="{{ selected_event.id }}">
+            <input type="hidden" name="team_id" value="{{ selected_team.team_id }}">
+            
+            <div style="margin-bottom: 20px;">
+                {{ participant_form.as_p }}
+            </div>
+            
+            <div style="text-align: center;">
+                <button type="submit" style="background-color: #1a73e8; color: white; padding: 10px 25px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; transition: background-color 0.3s;">
+                    Join Team and Register
+                </button>
+            </div>
+        </form>
+        
+        <p style="text-align: center; margin-top: 25px;">
+            <a href="{% url 'join_team' %}?event_id={{ selected_event.id }}" style="color: #1a73e8; text-decoration: none; font-weight: 500;">
+                ← Back to Team Selection
+            </a>
+        </p>
+    </div>
+</body>
+</html>

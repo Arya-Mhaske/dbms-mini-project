@@ -1,0 +1,100 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+    <title>View Volunteers - EventEase</title>
+</head>
+<body>
+    <h1>All Volunteers</h1>
+    
+    <p><a href="{% url 'organiser_home_page' %}">← Back to Dashboard</a></p>
+    
+    {% if volunteers %}
+        <table border="1">
+            <tr>
+                <th>ID</th>
+                <th>Registration No</th>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Department</th>
+                <th>Academic Year</th>
+                <th>College</th>
+                <th>Assigned to Team</th>
+                <th>Assigned to Judge</th>
+            </tr>
+            {% for volunteer in volunteers %}
+            <tr>
+                <td>{{ volunteer.id }}</td>
+                <td>{{ volunteer.regno }}</td>
+                <td>{{ volunteer.fname }} {{ volunteer.lname }}</td>
+                <td>{{ volunteer.role }}</td>
+                <td>{{ volunteer.department }}</td>
+                <td>{{ volunteer.academic_year }}</td>
+                <td>{{ volunteer.college_name }}</td>
+                <td>{{ volunteer.assigned_to_team }}</td>
+                <td>{{ volunteer.assigned_to_judge }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No volunteers found.</p>
+    {% endif %}
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>View Volunteers - EventEase</title>
+</head>
+<body style="margin: 0; font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #f0f7ff, #76e2ee); color: #333;">
+
+    <div style="max-width: 1000px; margin: 60px auto; background: #ffffff; padding: 30px 40px; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.1); border: 1px solid #e0e0e0;">
+        
+        <h1 style="text-align: center; font-size: 2em; font-weight: 600; color: #004080; margin-bottom: 25px;">All Volunteers</h1>
+        
+        <p style="text-align: center; margin-bottom: 25px;">
+            <a href="{% url 'organiser_home_page' %}" style="color: #004080; text-decoration: none; font-weight: 500; border: 1px solid #004080; padding: 8px 16px; border-radius: 8px; transition: 0.3s;">← Back to Dashboard</a>
+        </p>
+
+        {% if volunteers %}
+        <hr style="margin: 25px 0; border-top: 2px solid #ccc;">
+
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; background: #fafafa;">
+                <thead>
+                    <tr style="background-color: #004080; color: white;">
+                        <th style="padding: 12px; text-align: left;">ID</th>
+                        <th style="padding: 12px; text-align: left;">Registration No</th>
+                        <th style="padding: 12px; text-align: left;">Name</th>
+                        <th style="padding: 12px; text-align: left;">Role</th>
+                        <th style="padding: 12px; text-align: left;">Department</th>
+                        <th style="padding: 12px; text-align: left;">Academic Year</th>
+                        <th style="padding: 12px; text-align: left;">College</th>
+                        <th style="padding: 12px; text-align: left;">Assigned to Team</th>
+                        <th style="padding: 12px; text-align: left;">Assigned to Judge</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for volunteer in volunteers %}
+                    <tr style="border-bottom: 1px solid #ddd; transition: background 0.3s;">
+                        <td style="padding: 12px;">{{ volunteer.id }}</td>
+                        <td style="padding: 12px;">{{ volunteer.regno }}</td>
+                        <td style="padding: 12px;">{{ volunteer.fname }} {{ volunteer.lname }}</td>
+                        <td style="padding: 12px;">{{ volunteer.role }}</td>
+                        <td style="padding: 12px;">{{ volunteer.department }}</td>
+                        <td style="padding: 12px;">{{ volunteer.academic_year }}</td>
+                        <td style="padding: 12px;">{{ volunteer.college_name }}</td>
+                        <td style="padding: 12px;">{{ volunteer.assigned_to_team }}</td>
+                        <td style="padding: 12px;">{{ volunteer.assigned_to_judge }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p style="text-align: center; font-size: 1.2em; color: #555; margin-top: 20px;">No volunteers found.</p>
+        {% endif %}
+    </div>
+
+</body>
+</html>

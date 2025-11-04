@@ -1,0 +1,36 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Participant Registration - EventEase</title>
+</head>
+<body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;  background: linear-gradient(135deg, #f0f7ff, #76e2ee);
+ margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh;">
+
+    <div style="background-color: white; padding: 40px 50px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); width: 400px; text-align: center;">
+        <h1 style="color: #2c3e50; margin-bottom: 10px;">Participant Registration</h1>
+        <p style="color: #555; margin-bottom: 25px;">Fill out your details to register as a participant</p>
+
+        {% if error_message %}
+            <p style="color: red; font-weight: bold;">{{ error_message }}</p>
+        {% endif %}
+
+        <form method="post" action="{% url 'signup_participant' %}" style="text-align: left;">
+            {% csrf_token %}
+            <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px;">
+                {{ participant_form.as_p }}
+            </div>
+            
+            <button type="submit" style="width: 100%; background-color: #1565c0; color: white; padding: 12px 0; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background-color 0.3s ease;">
+                Register as Participant
+            </button>
+        </form>
+
+        <p style="margin-top: 20px;">
+            <a href="{% url 'signup_landing' %}" style="color: #1565c0; text-decoration: none; font-weight: bold;">Back to Registration Options</a>
+        </p>
+    </div>
+
+</body>
+</html>

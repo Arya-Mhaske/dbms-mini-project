@@ -1,0 +1,64 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>View Participants - EventEase</title>
+</head>
+<body style="margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+             background: linear-gradient(135deg, #f0f7ff, #76e2ee);
+             min-height: 100vh; color: #333;">
+
+    <div style="max-width: 1300px; margin: 60px auto; background: #ffffff; border-radius: 12px;
+                padding: 35px 40px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+
+        <h1 style="color: #004c99; text-align: center; margin-bottom: 25px;">All Participants</h1>
+
+        <p style="text-align: left; margin-bottom: 25px;">
+            <a href="{% url 'organiser_home_page' %}"
+               style="text-decoration: none; color: #007bff; font-weight: bold;">
+               ← Back to Dashboard
+            </a>
+        </p>
+
+        {% if participants %}
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 15px;">
+                    <thead>
+                        <tr style="background-color: #e6f3ff; color: #004c99;">
+                            <th style="padding: 12px; border-bottom: 2px solid #b3daff;">ID</th>
+                            <th style="padding: 12px; border-bottom: 2px solid #b3daff;">Registration No</th>
+                            <th style="padding: 12px; border-bottom: 2px solid #b3daff;">Name</th>
+                            <th style="padding: 12px; border-bottom: 2px solid #b3daff;">College</th>
+                            <th style="padding: 12px; border-bottom: 2px solid #b3daff;">Department</th>
+                            <th style="padding: 12px; border-bottom: 2px solid #b3daff;">Year</th>
+                            <th style="padding: 12px; border-bottom: 2px solid #b3daff;">Event</th>
+                            <th style="padding: 12px; border-bottom: 2px solid #b3daff;">Team ID</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for participant in participants %}
+                        <tr style="background-color: #f9fcff; border-bottom: 1px solid #d9ecff; transition: 0.3s;">
+                            <td style="padding: 12px;">{{ participant.id }}</td>
+                            <td style="padding: 12px;">{{ participant.regno }}</td>
+                            <td style="padding: 12px; font-weight: 500;">{{ participant.fname }} {{ participant.lname }}</td>
+                            <td style="padding: 12px;">{{ participant.college_name }}</td>
+                            <td style="padding: 12px;">{{ participant.department }}</td>
+                            <td style="padding: 12px;">{{ participant.year }}</td>
+                            <td style="padding: 12px;">{{ participant.ename }}</td>
+                            <td style="padding: 12px;">{{ participant.team_id }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="color: #555; text-align: center; font-size: 16px; margin-top: 20px;">
+                No participants found.
+            </p>
+        {% endif %}
+    </div>
+</body>
+</html>
+

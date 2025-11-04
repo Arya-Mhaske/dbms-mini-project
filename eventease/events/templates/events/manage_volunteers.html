@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Volunteers - EventEase</title>
+</head>
+<body>
+    <h1>Manage Volunteers</h1>
+    <p><strong>Selected Event:</strong> {{ selected_event.ename }} (ID: {{ selected_event.id }})</p>
+    <p><strong>Event Status:</strong> {{ selected_event.status }}</p>
+    
+    <p><a href="{% url 'send_request_to_authority' %}">← Back to Event Planning Dashboard</a></p>
+    
+    <!-- Display messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div style="color: {% if message.tags == 'error' %}red{% elif message.tags == 'warning' %}orange{% else %}green{% endif %};">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <hr>
+    
+    <!-- Assign Volunteer to Judge -->
+    <h3>Assign Volunteer to Judge</h3>
+    <form method="post" action="{% url 'manage_volunteers' %}">
+        {% csrf_token %}
+        <p>
+            <label for="volunteer_regno">Select Volunteer:</label>
+            <select id="volunteer_regno" name="volunteer_regno" required>
+                <option value="">Select Volunteer</option>
+                {% for volunteer in available_volunteers_for_judge %}
+                <option value="{{ volunteer.regno }}">{{ volunteer.fname }} {{ volunteer.lname }} ({{ volunteer.regno }})</option>
+                {% endfor %}
+            </select>
+        </p>
+        <p>
+            <label for="judge_regno">Select Judge:</label>
+            <select id="judge_regno" name="judge_regno" required>
+                <option value="">Select Judge</option>
+                {% for judge in judges %}
+                {% if judge.ename == selected_event.ename %}
+                <option value="{{ judge.regno }}">{{ judge.fname }} {{ judge.lname }} ({{ judge.regno }}) - {{ judge.ename }}</option>
+                {% endif %}
+                {% endfor %}
+            </select>
+        </p>
+        <button type="submit">Assign Volunteer to Judge</button>
+    </form>
+    
+    <hr>
+    
+    <!-- Assign Volunteer to Team -->
+    <h3>Assign Volunteer to Team</h3>
+    <form method="post" action="{% url 'manage_volunteers' %}">
+        {% csrf_token %}
+        <p>
+            <label for="volunteer_regno_team">Select Volunteer:</label>
+            <select id="volunteer_regno_team" name="volunteer_regno" required>
+                <option value="">Select Volunteer</option>
+                {% for volunteer in available_volunteers_for_team %}
+                <option value="{{ volunteer.regno }}">{{ volunteer.fname }} {{ volunteer.lname }} ({{ volunteer.regno }})</option>
+                {% endfor %}
+            </select>
+        </p>
+        <p>
+            <label for="assigned_to_team">Select Team:</label>
+            <select id="assigned_to_team" name="assigned_to_team" required>
+                <option value="">Select Team</option>
+                {% for team in teams %}
+                {% if team.event_id == selected_event.id %}
+                <option value="{{ team.team_id }}">{{ team.team_name }} ({{ team.team_id }}) - Event ID: {{ team.event_id }}</option>
+                {% endif %}
+                {% endfor %}
+            </select>
+        </p>
+        <button type="submit">Assign to Team</button>
+    </form>
+    
+    <hr>
+    
+    <!-- Current Assignments Summary -->
+    <h3>Current Volunteer Assignments</h3>
+    
+    <!-- Volunteers Assigned to Judges -->
+    {% if assigned_volunteers_to_judges %}
+    <h4>Volunteers Assigned to Judges</h4>
+    <table border="1">
+        <tr>
+            <th>Volunteer</th>
+            <th>Judge</th>
+            <th>Role</th>
+            <th>Actions</th>
+        </tr>
+        {% for assignment in assigned_volunteers_to_judges %}
+        <tr>
+            <td>{{ assignment.volunteer.fname }} {{ assignment.volunteer.lname }} ({{ assignment.volunteer.regno }})</td>
+            <td>{{ assignment.judge.fname }} {{ assignment.judge.lname }} ({{ assignment.judge.regno }})</td>
+            <td>{{ assignment.volunteer.role }}</td>
+            <td>
+                <form method="post" action="{% url 'manage_volunteers' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_volunteer_judge">
+                    <input type="hidden" name="volunteer_regno" value="{{ assignment.volunteer.regno }}">
+                    <button type="submit" style="color: red;">DELETE</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>No volunteers assigned to judges yet.</p>
+    {% endif %}
+    
+    <!-- Volunteers Assigned to Teams -->
+    {% if assigned_volunteers_to_teams %}
+    <h4>Volunteers Assigned to Teams</h4>
+    <table border="1">
+        <tr>
+            <th>Volunteer</th>
+            <th>Team</th>
+            <th>Role</th>
+            <th>Actions</th>
+        </tr>
+        {% for assignment in assigned_volunteers_to_teams %}
+        <tr>
+            <td>{{ assignment.volunteer.fname }} {{ assignment.volunteer.lname }} ({{ assignment.volunteer.regno }})</td>
+            <td>{{ assignment.team.team_name }} ({{ assignment.team.team_id }})</td>
+            <td>{{ assignment.volunteer.role }}</td>
+            <td>
+                <form method="post" action="{% url 'manage_volunteers' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_volunteer_team">
+                    <input type="hidden" name="volunteer_regno" value="{{ assignment.volunteer.regno }}">
+                    <button type="submit" style="color: red;">DELETE</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>No volunteers assigned to teams yet.</p>
+    {% endif %}
+    
+    <hr>
+    
+    <p><a href="{% url 'organiser_logout' %}">Logout</a></p>
+</body>
+</html>

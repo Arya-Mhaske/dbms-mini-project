@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Authority Login - EventEase</title>
+</head>
+<body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #f0f7ff, #76e2ee);
+ margin: 0; padding: 40px; height: 100vh; display: flex; align-items: center; justify-content: center;">
+
+    <div style="background: white; padding: 40px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.15); width: 360px; text-align: center;">
+        <h1 style="color: #4F46E5; margin-bottom: 10px;">Authority Login</h1>
+        <p style="color: #6B7280; margin-bottom: 20px;">Enter your credentials to login as event authority</p>
+
+        {% if error_message %}
+            <p style="color: #DC2626; background: #FEE2E2; border-radius: 6px; padding: 8px; margin-bottom: 15px;">{{ error_message }}</p>
+        {% endif %}
+
+        <form method="post" style="text-align: left;">
+            {% csrf_token %}
+            <fieldset style="border: none; padding: 0; margin: 0;">
+                <legend style="font-weight: bold; color: #374151; margin-bottom: 10px;">Authority Credentials</legend>
+
+                <p style="margin-bottom: 15px;">
+                    <label for="lname" style="display: block; font-weight: 600; color: #374151; margin-bottom: 6px;">Last Name *</label>
+                    <input type="text" name="lname" id="lname" required style="width: 100%; padding: 10px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 14px; outline: none; transition: border-color 0.2s;">
+                </p>
+
+                <p style="margin-bottom: 15px;">
+                    <label for="regno" style="display: block; font-weight: 600; color: #374151; margin-bottom: 6px;">Registration Number *</label>
+                    <input type="text" name="regno" id="regno" required style="width: 100%; padding: 10px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 14px; outline: none; transition: border-color 0.2s;">
+                </p>
+
+                <p style="margin-bottom: 20px;">
+                    <label for="password" style="display: block; font-weight: 600; color: #374151; margin-bottom: 6px;">Password *</label>
+                    <input type="password" name="password" id="password" required style="width: 100%; padding: 10px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 14px; outline: none; transition: border-color 0.2s;">
+                </p>
+            </fieldset>
+
+            <p style="margin-top: 25px; text-align: center;">
+                <button type="submit" style="width: 100%; background: linear-gradient(90deg, #4F46E5, #9333EA); color: white; padding: 10px; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; font-size: 15px; transition: opacity 0.2s;">
+                    Login as Authority
+                </button>
+            </p>
+        </form>
+
+        <p style="margin-top: 20px;">
+            <a href="{% url 'login_view' %}" style="color: #4F46E5; text-decoration: none; font-weight: 500;">← Back to Login Options</a>
+        </p>
+    </div>
+</body>
+</html>

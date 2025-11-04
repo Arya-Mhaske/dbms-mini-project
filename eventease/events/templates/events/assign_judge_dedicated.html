@@ -1,0 +1,166 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Assign Judge to Team/Participant - EventEase</title>
+</head>
+<body style="
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0;
+    padding: 40px;
+    background: linear-gradient(135deg, #f0f7ff, #76e2ee);
+    color: #333;
+">
+
+    <div style="max-width: 1100px; margin: auto; background: white; border-radius: 12px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+        <h1 style="text-align: center; color: #0077b6;">Assign Judge to Team / Participant</h1>
+        <p style="font-size: 16px; text-align: center; color: #444;">
+            <strong>Selected Event:</strong> {{ selected_event.ename }} (ID: {{ selected_event.id }}) <br>
+            <strong>Status:</strong> {{ selected_event.status }}
+        </p>
+        <p style="text-align: center; margin-bottom: 20px;">
+            <a href="{% url 'send_request_to_authority' %}" style="text-decoration: none; color: #0077b6; font-weight: bold;">← Back to Event Planning Dashboard</a>
+        </p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div style="text-align: center; font-weight: bold; color: {% if message.tags == 'error' %}red{% elif message.tags == 'warning' %}orange{% else %}green{% endif %}; margin-bottom: 10px;">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Assign Judge to Team -->
+        <div style="background: #f9fcff; padding: 25px; border-radius: 10px; margin-top: 25px; border: 1px solid #ddd;">
+            <h3 style="color: #005f73;">Assign Judge to Team</h3>
+            <form method="post" action="{% url 'assign_judge_dedicated' %}">
+                {% csrf_token %}
+                <div style="margin-bottom: 15px;">
+                    <label for="judge_id_team" style="display: block; margin-bottom: 5px;">Select Judge:</label>
+                    <select id="judge_id_team" name="judge_id" required style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc;">
+                        <option value="">Select Judge</option>
+                        {% for judge in available_judges_for_team %}
+                        <option value="{{ judge.id }}">{{ judge.fname }} {{ judge.lname }} ({{ judge.regno }}) - {{ judge.ename }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label for="team_id_judge" style="display: block; margin-bottom: 5px;">Select Team:</label>
+                    <select id="team_id_judge" name="team_id" required style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc;">
+                        <option value="">Select Team</option>
+                        {% for team in available_teams_for_judge %}
+                        <option value="{{ team.team_id }}">{{ team.team_name }} ({{ team.team_id }}) - Lead: {{ team.team_lead_participant_regno }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" style="background: #0077b6; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer;">Assign Judge to Team</button>
+            </form>
+        </div>
+
+        <!-- Assign Judge to Participant -->
+        <div style="background: #f9fcff; padding: 25px; border-radius: 10px; margin-top: 25px; border: 1px solid #ddd;">
+            <h3 style="color: #005f73;">Assign Judge to Participant</h3>
+            <form method="post" action="{% url 'assign_judge_dedicated' %}">
+                {% csrf_token %}
+                <div style="margin-bottom: 15px;">
+                    <label for="judge_id_participant" style="display: block; margin-bottom: 5px;">Select Judge:</label>
+                    <select id="judge_id_participant" name="judge_id" required style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc;">
+                        <option value="">Select Judge</option>
+                        {% for judge in available_judges_for_participant %}
+                        <option value="{{ judge.id }}">{{ judge.fname }} {{ judge.lname }} ({{ judge.regno }}) - {{ judge.ename }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label for="participant_id_judge" style="display: block; margin-bottom: 5px;">Select Participant:</label>
+                    <select id="participant_id_judge" name="participant_id" required style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc;">
+                        <option value="">Select Participant</option>
+                        {% for participant in available_participants_for_judge %}
+                        <option value="{{ participant.id }}">{{ participant.fname }} {{ participant.lname }} ({{ participant.regno }}) - {{ participant.ename }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if not event_participants %}
+                        <p style="color: red; margin-top: 5px;">No participants found for event "{{ selected_event.ename }}".</p>
+                    {% endif %}
+                </div>
+                <button type="submit" style="background: #0077b6; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer;">Assign Judge to Participant</button>
+            </form>
+        </div>
+
+        <!-- Current Assignments -->
+        <div style="background: #f9fcff; padding: 25px; border-radius: 10px; margin-top: 30px; border: 1px solid #ddd;">
+            <h3 style="color: #005f73;">Current Judge Assignments</h3>
+
+            {% if judge_team_assignments %}
+            <h4>Judge-Team Assignments</h4>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                <tr style="background: #0077b6; color: white;">
+                    <th style="padding: 8px;">Judge</th>
+                    <th style="padding: 8px;">Team</th>
+                    <th style="padding: 8px;">Actions</th>
+                </tr>
+                {% for assignment in judge_team_assignments %}
+                <tr style="background: #eef7ff;">
+                    <td style="padding: 8px;">{{ assignment.judge.fname }} {{ assignment.judge.lname }}</td>
+                    <td style="padding: 8px;">{{ assignment.team.team_name }}</td>
+                    <td style="padding: 8px;">
+                        <form method="post" action="{% url 'assign_judge_dedicated' %}" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete_judge_team">
+                            <input type="hidden" name="judge_id" value="{{ assignment.judge.id }}">
+                            <input type="hidden" name="team_id" value="{{ assignment.team.team_id }}">
+                            <button type="submit" style="background: none; border: none; color: red; cursor: pointer;">DELETE</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <p>No judge-team assignments yet.</p>
+            {% endif %}
+
+            {% if judge_participant_assignments %}
+            <h4>Judge-Participant Assignments</h4>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                <tr style="background: #0077b6; color: white;">
+                    <th style="padding: 8px;">Judge</th>
+                    <th style="padding: 8px;">Participant</th>
+                    <th style="padding: 8px;">Actions</th>
+                </tr>
+                {% for assignment in judge_participant_assignments %}
+                <tr style="background: #eef7ff;">
+                    <td style="padding: 8px;">{{ assignment.judge.fname }} {{ assignment.judge.lname }}</td>
+                    <td style="padding: 8px;">{{ assignment.participant.fname }} {{ assignment.participant.lname }}</td>
+                    <td style="padding: 8px;">
+                        <form method="post" action="{% url 'assign_judge_dedicated' %}" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete_judge_participant">
+                            <input type="hidden" name="judge_id" value="{{ assignment.judge.id }}">
+                            <input type="hidden" name="participant_id" value="{{ assignment.participant.id }}">
+                            <button type="submit" style="background: none; border: none; color: red; cursor: pointer;">DELETE</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <p>No judge-participant assignments yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Summary -->
+        <div style="background-color: #f0f8ff; padding: 15px; margin: 20px 0; border-radius: 10px; border: 1px solid #ddd;">
+            <h4 style="color: #005f73;">Judge Assignment Summary</h4>
+            <p><strong>Judge-Team Assignments:</strong> {{ judge_team_assignments|length }}</p>
+            <p><strong>Judge-Participant Assignments:</strong> {{ judge_participant_assignments|length }}</p>
+            <p><strong>Total Assignments:</strong> {{ judge_team_assignments|length|add:judge_participant_assignments|length }}</p>
+            <p><strong>Event:</strong> {{ selected_event.ename }}</p>
+        </div>
+
+        <p style="text-align: center;">
+            <a href="{% url 'organiser_logout' %}" style="color: red; font-weight: bold; text-decoration: none;">Logout</a>
+        </p>
+    </div>
+</body>
+</html>
