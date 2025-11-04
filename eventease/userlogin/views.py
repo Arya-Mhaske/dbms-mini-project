@@ -7,7 +7,7 @@ from datetime import datetime
 from .forms import ParticipantForm, VolunteerForm, JudgeForm, OrganiserForm, TeamForm, JoinTeamForm
 from .models import Participant, Volunteer, Judge, Team, Event
 
-# Create your views here.
+# Create your views here.x
 
 # Registration numbers are stored in MongoDB 'lastregno' collection
 
